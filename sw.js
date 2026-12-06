@@ -4,8 +4,8 @@
 // - Tipografías, logo y fotos: desde la copia guardada (no cambian).
 // - PDFs: no se guardan (son muy pesados), se abren directo.
 // Cambiar VERSION obliga a todos los celulares a renovar su copia.
-const VERSION = "co-v1";
-const BASE = ["./", "index.html", "material.html", "estilos.css", "data.js", "logo.jpg",
+const VERSION = "co-v2";
+const BASE = ["./", "index.html", "material.html", "admin.html", "estilos.css", "sesion.js", "data.js", "logo.jpg",
   "fonts/jost.woff2", "fonts/cinzel.woff2", "fonts/cormorant-italic.woff2"];
 
 self.addEventListener("install", e => {
@@ -22,7 +22,8 @@ const conTiempo = (p, ms) => Promise.race([p, new Promise((_, mal) => setTimeout
 
 async function primeroInternet(req) {
   const cache = await caches.open(VERSION);
-  const red = fetch(req).then(r => { if (r.ok) cache.put(req, r.clone()); return r; });
+  // data.js, estilos y scripts: preguntar siempre al servidor si cambiaron (no usar copias viejas del navegador)
+  const red = fetch(req.mode === "navigate" ? req : new Request(req, { cache: "no-cache" })).then(r => { if (r.ok) cache.put(req, r.clone()); return r; });
   try {
     return await conTiempo(red, 4000);           // señal muy lenta: usar la copia guardada
   } catch (e) {

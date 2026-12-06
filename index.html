@@ -54,6 +54,7 @@
 </div>
 <div class="menu" id="menu" role="menu" hidden>
   <div class="quien"><b id="menu-nombre"></b><small id="menu-usuario"></small></div>
+  <a id="menu-admin" href="admin.html" role="menuitem" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M18 8v6M15 11h6"/></svg>Administrar cuentas</a>
   <button id="salir" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>Cerrar sesión</button>
 </div>
 
@@ -103,46 +104,12 @@
 
 <div class="float" id="float"><div class="ft" id="float-txt"></div><button id="float-btn">Filtros</button></div>
 
+<script src="sesion.js"></script>
 <script>
-const $ = s => document.querySelector(s);
 
 // =====================================================================
-//  LOGIN: los datos vienen cifrados (AES-256) y solo se abren con un
-//  usuario y contraseña válidos (ver usuarios.json y actualizar_datos.py)
+//  LOGIN (el cifrado y la sesión están en sesion.js)
 // =====================================================================
-const CLAVE_SESION = "co-sesion";
-const te = new TextEncoder();
-const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-const b64e = b => btoa(String.fromCharCode(...new Uint8Array(b)));
-const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
-
-async function llaveDeUsuario(usuario, clave) {
-  const C = await datosListos;
-  const a = C.accesos[hex(await crypto.subtle.digest("SHA-256", te.encode(usuario)))];
-  const base = await crypto.subtle.importKey("raw", te.encode(usuario + ":" + clave), "PBKDF2", false, ["deriveKey"]);
-  const k = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: a ? b64d(a.sal) : new Uint8Array(16), iterations: C.iter, hash: "SHA-256" },
-    base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
-  if (!a) throw new Error("usuario");
-  return crypto.subtle.decrypt({ name: "AES-GCM", iv: b64d(a.iv) }, k, b64d(a.llave));
-}
-// data.js se descarga en paralelo (async) para no frenar la pantalla
-const datosListos = new Promise((ok, mal) => {
-  if (window.CIFRADO) return ok(window.CIFRADO);
-  const s = document.getElementById("datajs");
-  s.addEventListener("load", () => window.CIFRADO ? ok(window.CIFRADO) : mal(new Error("red")));
-  s.addEventListener("error", () => mal(new Error("red")));
-});
-async function textoDe(buf, C) {   // los datos vienen comprimidos (gzip) antes de cifrarse
-  if (!C.gz) return new TextDecoder().decode(buf);
-  return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
-}
-async function abrirDatos(llave) {
-  const C = await datosListos;
-  const k = await crypto.subtle.importKey("raw", llave, "AES-GCM", false, ["decrypt"]);
-  return JSON.parse(await textoDe(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64d(C.iv) }, k, b64d(C.datos)), C));
-}
-function olvidarSesion() { localStorage.removeItem(CLAVE_SESION); sessionStorage.removeItem(CLAVE_SESION); }
-
 // ---- Skyline dorado: se dibuja y sus ventanas se encienden ----
 const ventanas = [];
 (function dibujarSkyline() {
@@ -197,10 +164,7 @@ $("#login-form").onsubmit = async e => {
   err.textContent = "";
   btn.disabled = true; btn.innerHTML = `<i class="giro"></i><span>Verificando…</span>`;
   try {
-    const llave = await llaveDeUsuario(usuario, clave);
-    const datos = await abrirDatos(llave);
-    olvidarSesion();
-    ($("#l-rec").checked ? localStorage : sessionStorage).setItem(CLAVE_SESION, JSON.stringify({ u: usuario, k: b64e(llave) }));
+    const { datos } = await iniciarSesion(usuario, clave, $("#l-rec").checked);
     entrar(datos, false, usuario);
   } catch (x) {
     if (x.message === "red") { errorDeRed(); btn.disabled = false; btn.innerHTML = `<span>Ingresar</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`; return; }
@@ -212,21 +176,13 @@ $("#login-form").onsubmit = async e => {
 };
 function sacudir() { const c = $("#login-form"); c.classList.remove("sacudir"); void c.offsetWidth; c.classList.add("sacudir"); }
 
-function mostrarUsuario(datos, usuario) {
-  const nombre = (datos.nombres || {})[usuario] || usuario.charAt(0).toUpperCase() + usuario.slice(1);
-  const partes = nombre.trim().split(/\s+/);
-  document.querySelectorAll(".yo-n").forEach(e => e.textContent = nombre.trim());
-  document.querySelectorAll("[data-yo]").forEach(b => b.hidden = false);
-  $("#menu-nombre").textContent = nombre;
-  $("#menu-usuario").textContent = "Usuario: " + usuario;
-}
 function entrar(datos, rapido, usuario) {
   if (new URLSearchParams(location.hash.slice(1)).get("ir") === "material") {   // venía de material.html
     if (rapido) return location.replace("material.html");
     encender(ventanas.length); $("#login").classList.add("abriendo");
     return setTimeout(() => location.replace("material.html"), 450);
   }
-  mostrarUsuario(datos, usuario);
+  iniciarCabecera(datos, usuario);
   iniciarApp(datos);
   const L = $("#login");
   clearInterval(titileo);
@@ -247,46 +203,13 @@ function mostrarLogin() {
 }
 
 (async () => {
-  const guardada = localStorage.getItem(CLAVE_SESION) || sessionStorage.getItem(CLAVE_SESION);
-  if (guardada) {
-    try { const s = JSON.parse(guardada); return entrar(await abrirDatos(b64d(s.k)), true, s.u); }
-    catch (e) {
-      if (e.message === "red") { mostrarLogin(); return errorDeRed(); }   // sin internet: no se borra la sesión
-      olvidarSesion();   // los datos se regeneraron o la sesión ya no es válida
-    }
-  }
+  try {
+    const s = await sesionGuardada();
+    if (s) return entrar(s.datos, true, s.usuario);
+  } catch (e) { mostrarLogin(); return errorDeRed(); }   // sin internet: no se borra la sesión
   mostrarLogin();
   datosListos.catch(errorDeRed);
 })();
-
-$("#salir").onclick = () => { olvidarSesion(); location.hash = ""; location.reload(); };
-
-// ---- Menú del usuario ----
-let botonMenu = null;
-function cerrarMenu() {
-  $("#menu").hidden = true;
-  botonMenu?.setAttribute("aria-expanded", "false"); botonMenu = null;
-}
-document.querySelectorAll("[data-yo]").forEach(b => b.onclick = e => {
-  e.stopPropagation();
-  if (botonMenu === b) return cerrarMenu();
-  cerrarMenu();
-  const r = b.getBoundingClientRect(), m = $("#menu");
-  m.style.top = r.bottom + 8 + "px";
-  m.style.right = Math.max(8, innerWidth - r.right) + "px";
-  m.hidden = false; b.setAttribute("aria-expanded", "true"); botonMenu = b;
-});
-document.addEventListener("click", e => { if (botonMenu && !e.target.closest("#menu")) cerrarMenu(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarMenu(); });
-addEventListener("scroll", () => { if (botonMenu) cerrarMenu(); }, { passive: true });
-
-// ---- Barra compacta: aparece cuando la cabecera sale de la pantalla ----
-new IntersectionObserver(([e]) => {
-  const ver = !e.isIntersecting;
-  $("#mini").classList.toggle("show", ver);
-  $("#mini").setAttribute("aria-hidden", !ver);
-  $("#mini [data-yo]").tabIndex = ver ? 0 : -1;
-}, { rootMargin: "-40px 0px 0px 0px" }).observe($("header"));
 
 // =====================================================================
 //  APLICACIÓN (se inicia después del login)
@@ -549,11 +472,6 @@ renderStock();
 render();
 if (verStock) switchTab("stock");
 }
-</script>
-<script>
-// Guardar la web en el celular (solo cuando está publicada en internet)
-if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "127.0.0.1"))
-  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
 </body>
 </html>

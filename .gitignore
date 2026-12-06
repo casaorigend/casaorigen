@@ -15,3 +15,6 @@ icono.png
 
 __pycache__/
 .vscode/
+
+# Llave de los datos: NUNCA subir
+.llave

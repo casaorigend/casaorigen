@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#21442d">
+<meta name="robots" content="noindex">
+<title>Casa Origen · Administrar cuentas</title>
+<link rel="icon" href="logo.jpg">
+<link rel="preload" href="fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilos.css">
+<script src="data.js" id="datajs" async></script>
+<style>
+  .volver{display:inline-flex;align-items:center;gap:6px;margin:2px 2px 14px;color:var(--verde);text-decoration:none;font-weight:500;font-size:15px}
+  .volver svg{width:18px;height:18px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:0 4px 14px rgba(33,68,45,.05)}
+  .panel h2{margin:0 0 4px;font:600 17px/1.25 var(--serif);color:var(--verde);letter-spacing:.03em}
+  .panel .sub{margin:0 0 14px;font-size:14px;color:var(--muted)}
+  .estado{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#e3efe5;color:#2e6b3f;font-size:14px;font-weight:500}
+  .estado svg{width:20px;height:20px;flex:none}
+  .estado button{margin-left:auto}
+  .pasos{margin:0 0 12px;padding-left:20px;font-size:14px;line-height:1.55}
+  .pasos li{margin-bottom:4px}
+  .pasos a{color:var(--verde);font-weight:600}
+  .pasos code{background:var(--suave);border:1px solid var(--line);border-radius:6px;padding:0 5px;font-size:13px}
+  .campo2{display:block;margin-bottom:12px}
+  .campo2 span{display:block;font-size:12px;font-weight:600;color:var(--dorado-osc);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
+  .campo2 input{width:100%;height:46px;font:inherit;font-size:16px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+  .campo2 input:focus{outline:2px solid var(--verde);outline-offset:-1px}
+  .con-btn,.campo2 .con-btn{display:flex;gap:8px}
+  .con-btn input{flex:1;min-width:0}
+  .btn{height:46px;padding:0 18px;border:0;border-radius:999px;background:var(--verde);color:var(--dorado);font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap}
+  .btn.sec{background:#fff;color:var(--verde);border:1px solid var(--line)}
+  .btn.peligro{background:#fff;color:#9b3b28;border:1px solid #e7c4b9}
+  .btn.chico{height:36px;padding:0 14px;font-size:14px}
+  .btn[disabled]{opacity:.55;cursor:wait}
+  .btn.full{width:100%}
+  .check{display:flex;align-items:center;gap:10px;margin:2px 0 14px;font-size:15px;cursor:pointer}
+  .check input{width:20px;height:20px;accent-color:var(--verde)}
+  .msg{margin:10px 0 0;padding:10px 12px;border-radius:12px;font-size:14px}
+  .msg.ok{background:#e3efe5;color:#2e6b3f}
+  .msg.mal{background:#f8e5df;color:#8a2f1d}
+  .msg.info{background:var(--suave);color:var(--ink);border:1px solid var(--line)}
+  .cuentas{list-style:none;margin:0;padding:0}
+  .cuenta{border-top:1px solid var(--line);padding:12px 0}
+  .cuenta:first-child{border-top:0;padding-top:0}
+  .cuenta .l1{display:flex;align-items:center;gap:10px}
+  .cuenta .q{flex:1;min-width:0}
+  .cuenta b{display:block;font-size:16px;color:var(--verde)}
+  .cuenta small{color:var(--muted);font-size:13px}
+  .rol{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--verde);color:var(--dorado);vertical-align:2px}
+  .acciones{display:flex;gap:6px;flex:none}
+  .editar{margin-top:10px;padding:12px;border-radius:12px;background:var(--suave);border:1px solid var(--line)}
+  .credenciales{margin-top:12px;padding:14px;border-radius:12px;background:var(--verde);color:var(--crema)}
+  .credenciales .t{font-size:12px;color:var(--dorado);text-transform:uppercase;letter-spacing:.12em;font-weight:600;margin-bottom:6px}
+  .credenciales pre{margin:0 0 12px;font:15px/1.6 var(--sans);white-space:pre-wrap;word-break:break-word}
+  .credenciales .btn{background:var(--dorado);color:var(--verde)}
+  .bloqueado{opacity:.5;pointer-events:none}
+  @media (min-width:760px){.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.cols .panel{margin-bottom:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <img src="logo.jpg" alt="Casa Origen Inmobiliaria">
+    <div class="t">
+      <h1>Administrar cuentas</h1>
+      <p>Crea y gestiona los accesos de los asesores.</p>
+    </div>
+    <button class="yo-btn" data-yo hidden aria-haspopup="menu" aria-expanded="false"><span class="yo-n"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg></button>
+  </div>
+</header>
+<div class="mini" id="mini" aria-hidden="true">
+  <div class="top">
+    <img src="logo.jpg" alt="">
+    <div class="t"><h1>Administrar cuentas</h1></div>
+    <button class="yo-btn" data-yo hidden aria-haspopup="menu" aria-expanded="false" tabindex="-1"><span class="yo-n"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg></button>
+  </div>
+</div>
+<div class="menu" id="menu" role="menu" hidden>
+  <div class="quien"><b id="menu-nombre"></b><small id="menu-usuario"></small></div>
+  <button id="salir" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>Cerrar sesión</button>
+</div>
+
+<main>
+  <a class="volver" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Volver al stock</a>
+  <div id="contenido"></div>
+</main>
+
+<script src="sesion.js"></script>
+<script>
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const WEB = "https://casaorigend.github.io/casaorigen/";
+const PALABRAS = "Balcon Terraza Jardin Ventana Puerta Patio Cocina Torre Llave Brisa Olivo Cedro Roble Pino Laurel Arena Piedra Marmol Bronce Cobre Plata Oliva Menta Canela Cacao Limon Mango Palta Lucuma Quinua Ancla Faro Puerto Muelle Velero Brujula Mapa Ruta Sendero Puente Laguna Cerro Valle Bahia Playa Coral Perla Condor Halcon Tucan Alpaca Puma".split(" ");
+const generarClave = () => { const r = n => crypto.getRandomValues(new Uint32Array(1))[0] % n; return [0, 1, 2].map(() => PALABRAS[r(PALABRAS.length)]).join("-") + "-" + (10 + r(90)); };
+const sugerirUsuario = nombre => { const p = nombre.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z\s]/g, "").trim().split(/\s+/).filter(Boolean); return p.length > 1 ? p[0][0] + p[p.length - 1] : (p[0] || ""); };
+const ICON_OK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>`;
+
+let S = null;            // sesión: { usuario, datos, llaveDatos }
+let cuentas = null;      // { nombres, admins } más recientes
+let conectado = false;
+let abierta = "";        // cuenta con el formulario de contraseña abierto
+
+(async () => {
+  try { S = await sesionGuardada(); }
+  catch (e) { return $("#contenido").innerHTML = `<div class="msg mal">Sin conexión. <button class="reintentar" onclick="location.reload()">Volver a intentar</button></div>`; }
+  if (!S) return location.replace("index.html");
+  iniciarCabecera(S.datos, S.usuario);
+  if (!esAdmin(S.datos, S.usuario)) return $("#contenido").innerHTML = `<div class="panel"><h2>Sin permiso</h2><p class="sub">Esta sección es solo para administradores.</p></div>`;
+  cuentas = { nombres: S.datos.nombres || {}, admins: S.datos.admins || [] };
+  pintar();
+  if (ghToken()) conectar(ghToken(), true);
+})();
+
+function errorTexto(e) {
+  if (e.status === 401) return "El token de GitHub no es válido o ya venció. Crea uno nuevo y pégalo otra vez.";
+  if (e.status === 403) return "El token no tiene permiso para escribir en el repositorio (revisa «Contents: Read and write»).";
+  if (e.status === 404) return "El token no tiene acceso al repositorio casaorigend/casaorigen.";
+  if (e.message === "llave") return "Los datos se rehicieron con otra llave. Cierra sesión y vuelve a entrar.";
+  if (e.message === "existe") return "Ese usuario ya existe. Elige otro.";
+  if (e.message === "conflicto") return "Alguien más estaba guardando cambios. Inténtalo de nuevo.";
+  if (e instanceof TypeError) return "Sin conexión con GitHub. Revisa tu internet.";
+  return "No se pudo guardar: " + e.message;
+}
+
+async function conectar(token, silencioso) {
+  localStorage.setItem(GH.token, token.trim());
+  try {
+    await probarToken();
+    const { datos } = await leerDataJsDeGitHub(S.llaveDatos);
+    cuentas = { nombres: datos.nombres || {}, admins: datos.admins || [] };
+    conectado = true; pintar();
+  } catch (e) {
+    conectado = false;
+    if (!silencioso || e.status === 401 || e.status === 403 || e.status === 404) localStorage.removeItem(GH.token);
+    pintar(errorTexto(e));
+  }
+}
+
+function pintar(error = "", exito = "") {
+  const lista = Object.keys(cuentas.nombres).sort((a, b) => cuentas.nombres[a].localeCompare(cuentas.nombres[b], "es"));
+  const admins = cuentas.admins;
+  const panelGitHub = conectado
+    ? `<div class="estado">${ICON_OK}<span>Conectado a GitHub · los cambios se publican solos</span><button class="btn sec chico" id="desconectar">Cambiar token</button></div>`
+    : `<p class="sub">Para crear o cambiar cuentas, la web necesita permiso para guardar en GitHub. Se hace <b>una sola vez</b> en este equipo:</p>
+       <ol class="pasos">
+         <li>Entra a GitHub con la cuenta <b>casaorigend</b> y abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">crear token</a>.</li>
+         <li><b>Token name:</b> <code>Panel Casa Origen</code> · <b>Expiration:</b> 1 año.</li>
+         <li><b>Repository access:</b> <i>Only select repositories</i> → <code>casaorigen</code>.</li>
+         <li><b>Permissions → Repository permissions → Contents:</b> <i>Read and write</i>.</li>
+         <li>Pulsa <b>Generate token</b>, cópialo y pégalo aquí:</li>
+       </ol>
+       <form id="f-token" class="con-btn"><input id="token" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false" aria-label="Token de GitHub"><button class="btn">Conectar</button></form>`;
+  $("#contenido").innerHTML = `
+    ${error ? `<div class="msg mal" style="margin:0 0 14px">${esc(error)}</div>` : ""}
+    <section class="panel"><h2>Conexión con GitHub</h2>${panelGitHub}</section>
+    <div class="cols">
+      <section class="panel ${conectado ? "" : "bloqueado"}">
+        <h2>Nueva cuenta</h2>
+        <p class="sub">La cuenta queda activa en 1 a 2 minutos, cuando GitHub publica el cambio.</p>
+        <form id="f-nueva" autocomplete="off">
+          <label class="campo2"><span>Nombre completo</span><input id="n-nombre" required placeholder="Ej. María López"></label>
+          <label class="campo2"><span>Usuario</span><input id="n-usuario" required autocapitalize="none" spellcheck="false" placeholder="Ej. mlopez"></label>
+          <label class="campo2"><span>Contraseña</span><span class="con-btn" style="text-transform:none;letter-spacing:0;margin:0"><input id="n-clave" required spellcheck="false" autocapitalize="none" value="${generarClave()}"><button type="button" class="btn sec" id="n-gen">Generar</button></span></label>
+          <label class="check"><input type="checkbox" id="n-admin">Es administrador (puede crear cuentas)</label>
+          <button class="btn full" id="n-btn">Crear cuenta</button>
+        </form>
+        <div id="n-res">${exito}</div>
+      </section>
+      <section class="panel">
+        <h2>Cuentas (${lista.length})</h2>
+        <p class="sub">${conectado ? "Cambia contraseñas o elimina accesos." : "Conecta GitHub para hacer cambios."}</p>
+        <ul class="cuentas">${lista.map(u => `
+          <li class="cuenta">
+            <div class="l1">
+              <div class="q"><b>${esc(cuentas.nombres[u])}${admins.includes(u) ? `<span class="rol">Admin</span>` : ""}</b><small>Usuario: ${esc(u)}${u === S.usuario ? " · tú" : ""}</small></div>
+              ${conectado ? `<div class="acciones"><button class="btn sec chico" data-clave="${esc(u)}">Contraseña</button>${u !== S.usuario ? `<button class="btn peligro chico" data-borrar="${esc(u)}">Eliminar</button>` : ""}</div>` : ""}
+            </div>
+            ${abierta === u ? `<form class="editar" data-form="${esc(u)}"><label class="campo2"><span>Nueva contraseña</span><span class="con-btn" style="text-transform:none;letter-spacing:0;margin:0"><input name="clave" required spellcheck="false" autocapitalize="none" value="${generarClave()}"><button type="button" class="btn sec" data-gen>Generar</button></span></label><div class="con-btn"><button class="btn guardar">Guardar</button><button type="button" class="btn sec" data-cancelar>Cancelar</button></div></form>` : ""}
+          </li>`).join("")}
+        </ul>
+      </section>
+    </div>`;
+  eventos();
+}
+
+function credenciales(titulo, u, clave) {
+  const texto = `Web: ${WEB}\nUsuario: ${u}\nContraseña: ${clave}`;
+  return `<div class="credenciales"><div class="t">${esc(titulo)}</div><pre>${esc(texto)}</pre>
+    <button class="btn chico" type="button" onclick="navigator.clipboard.writeText(${esc(JSON.stringify(texto))}).then(()=>this.textContent='¡Copiado!')">Copiar datos</button></div>`;
+}
+
+async function conBoton(btn, texto, accion) {
+  const antes = btn.textContent; btn.disabled = true; btn.textContent = texto;
+  try { await accion(); } finally { btn.disabled = false; btn.textContent = antes; }
+}
+
+function eventos() {
+  $("#f-token")?.addEventListener("submit", e => { e.preventDefault(); const t = $("#token").value.trim(); if (t) conBoton(e.submitter || $("#f-token .btn"), "Conectando…", () => conectar(t)); });
+  $("#desconectar")?.addEventListener("click", () => { localStorage.removeItem(GH.token); conectado = false; pintar(); });
+  $("#n-gen").onclick = () => { $("#n-clave").value = generarClave(); };
+  let tocado = false;
+  $("#n-usuario").oninput = () => { tocado = true; };
+  $("#n-nombre").oninput = () => { if (!tocado) $("#n-usuario").value = sugerirUsuario($("#n-nombre").value); };
+
+  $("#f-nueva").onsubmit = e => {
+    e.preventDefault();
+    const nombre = $("#n-nombre").value.trim().replace(/\s+/g, " ");
+    const u = $("#n-usuario").value.trim().toLowerCase();
+    const clave = $("#n-clave").value;
+    const admin = $("#n-admin").checked;
+    const res = $("#n-res");
+    if (!/^[a-z0-9._-]{3,30}$/.test(u)) return res.innerHTML = `<div class="msg mal">El usuario debe tener de 3 a 30 letras o números, sin espacios ni tildes.</div>`;
+    if (clave.length < 4) return res.innerHTML = `<div class="msg mal">La contraseña debe tener al menos 4 caracteres.</div>`;
+    conBoton($("#n-btn"), "Creando…", async () => {
+      try {
+        const d = await guardarCambio(S.llaveDatos, `Crear cuenta ${u}`, async (C, datos) => {
+          if (datos.nombres[u] || C.accesos[await idUsuario(u)]) throw new Error("existe");
+          C.accesos[await idUsuario(u)] = await accesoPara(C, u, clave, S.llaveDatos);
+          datos.nombres[u] = nombre;
+          if (admin) datos.admins.push(u);
+        });
+        cuentas = { nombres: d.nombres, admins: d.admins };
+        pintar("", credenciales(`Cuenta creada · ${nombre}`, u, clave));
+      } catch (x) { res.innerHTML = `<div class="msg mal">${esc(errorTexto(x))}</div>`; }
+    });
+  };
+
+  document.querySelectorAll("[data-clave]").forEach(b => b.onclick = () => { abierta = abierta === b.dataset.clave ? "" : b.dataset.clave; pintar(); });
+  document.querySelectorAll("[data-cancelar]").forEach(b => b.onclick = () => { abierta = ""; pintar(); });
+  document.querySelectorAll("[data-gen]").forEach(b => b.onclick = () => { b.previousElementSibling.value = generarClave(); });
+  document.querySelectorAll("[data-form]").forEach(f => f.onsubmit = e => {
+    e.preventDefault();
+    const u = f.dataset.form, clave = f.clave.value;
+    if (clave.length < 4) return alert("La contraseña debe tener al menos 4 caracteres.");
+    conBoton(f.querySelector(".guardar"), "Guardando…", async () => {
+      try {
+        const d = await guardarCambio(S.llaveDatos, `Cambiar contraseña de ${u}`, async C => {
+          C.accesos[await idUsuario(u)] = await accesoPara(C, u, clave, S.llaveDatos);
+        });
+        cuentas = { nombres: d.nombres, admins: d.admins }; abierta = "";
+        if (u === S.usuario) { olvidarSesion(); }
+        pintar("", credenciales(`Contraseña nueva · ${d.nombres[u]}`, u, clave) +
+          (u === S.usuario ? `<div class="msg info">Cambiaste tu propia contraseña: en 1 a 2 minutos tendrás que entrar con la nueva.</div>` : `<div class="msg info">Su sesión anterior se cierra; entra con la nueva en 1 a 2 minutos.</div>`));
+      } catch (x) { pintar(errorTexto(x)); }
+    });
+  });
+  document.querySelectorAll("[data-borrar]").forEach(b => b.onclick = () => {
+    const u = b.dataset.borrar, nombre = cuentas.nombres[u];
+    if (!confirm(`¿Eliminar la cuenta de ${nombre} (${u})?\nYa no podrá entrar a la web.`)) return;
+    conBoton(b, "Eliminando…", async () => {
+      try {
+        const d = await guardarCambio(S.llaveDatos, `Eliminar cuenta ${u}`, async (C, datos) => {
+          delete C.accesos[await idUsuario(u)];
+          delete datos.nombres[u];
+          datos.admins = datos.admins.filter(x => x !== u);
+        });
+        cuentas = { nombres: d.nombres, admins: d.admins };
+        pintar("", `<div class="msg ok">Se eliminó la cuenta de ${esc(nombre)}.</div>`);
+      } catch (x) { pintar(errorTexto(x)); }
+    });
+  });
+}
+</script>
+</body>
+</html>
