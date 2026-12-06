@@ -177,10 +177,13 @@ $("#login-form").onsubmit = async e => {
 function sacudir() { const c = $("#login-form"); c.classList.remove("sacudir"); void c.offsetWidth; c.classList.add("sacudir"); }
 
 function entrar(datos, rapido, usuario) {
-  if (new URLSearchParams(location.hash.slice(1)).get("ir") === "material") {   // venía de material.html
-    if (rapido) return location.replace("material.html");
+  // Administradores: solo ven el panel de cuentas. Si venía de material.html, vuelve allá.
+  const destino = esAdmin(datos, usuario) ? "admin.html"
+    : new URLSearchParams(location.hash.slice(1)).get("ir") === "material" ? "material.html" : "";
+  if (destino) {
+    if (rapido) return location.replace(destino);
     encender(ventanas.length); $("#login").classList.add("abriendo");
-    return setTimeout(() => location.replace("material.html"), 450);
+    return setTimeout(() => location.replace(destino), 450);
   }
   iniciarCabecera(datos, usuario);
   iniciarApp(datos);

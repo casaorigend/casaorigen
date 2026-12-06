@@ -84,7 +84,6 @@
 </div>
 
 <main>
-  <a class="volver" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Volver al stock</a>
   <div id="contenido"></div>
 </main>
 
@@ -154,30 +153,35 @@ function pintar(error = "", exito = "") {
        <form id="f-token" class="con-btn"><input id="token" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false" aria-label="Token de GitHub"><button class="btn">Conectar</button></form>`;
   $("#contenido").innerHTML = `
     ${error ? `<div class="msg mal" style="margin:0 0 14px">${esc(error)}</div>` : ""}
-    <section class="panel"><h2>Conexión con GitHub</h2>${panelGitHub}</section>
+    <section class="panel" id="p-github"><h2>Conexión con GitHub</h2>${panelGitHub}</section>
     <div class="cols">
-      <section class="panel ${conectado ? "" : "bloqueado"}">
+      <section class="panel">
         <h2>Nueva cuenta</h2>
         <p class="sub">La cuenta queda activa en 1 a 2 minutos, cuando GitHub publica el cambio.</p>
         <form id="f-nueva" autocomplete="off">
           <label class="campo2"><span>Nombre completo</span><input id="n-nombre" required placeholder="Ej. María López"></label>
           <label class="campo2"><span>Usuario</span><input id="n-usuario" required autocapitalize="none" spellcheck="false" placeholder="Ej. mlopez"></label>
           <label class="campo2"><span>Contraseña</span><span class="con-btn" style="text-transform:none;letter-spacing:0;margin:0"><input id="n-clave" required spellcheck="false" autocapitalize="none" value="${generarClave()}"><button type="button" class="btn sec" id="n-gen">Generar</button></span></label>
-          <label class="check"><input type="checkbox" id="n-admin">Es administrador (puede crear cuentas)</label>
+          <label class="check"><input type="checkbox" id="n-admin">Es administrador (solo ve este panel, no el stock)</label>
           <button class="btn full" id="n-btn">Crear cuenta</button>
         </form>
         <div id="n-res">${exito}</div>
       </section>
       <section class="panel">
         <h2>Cuentas (${lista.length})</h2>
-        <p class="sub">${conectado ? "Cambia contraseñas o elimina accesos." : "Conecta GitHub para hacer cambios."}</p>
+        <p class="sub">Edita el nombre, la contraseña o el rol, o elimina el acceso.</p>
         <ul class="cuentas">${lista.map(u => `
           <li class="cuenta">
             <div class="l1">
               <div class="q"><b>${esc(cuentas.nombres[u])}${admins.includes(u) ? `<span class="rol">Admin</span>` : ""}</b><small>Usuario: ${esc(u)}${u === S.usuario ? " · tú" : ""}</small></div>
-              ${conectado ? `<div class="acciones"><button class="btn sec chico" data-clave="${esc(u)}">Contraseña</button>${u !== S.usuario ? `<button class="btn peligro chico" data-borrar="${esc(u)}">Eliminar</button>` : ""}</div>` : ""}
+              <div class="acciones"><button class="btn sec chico" data-clave="${esc(u)}">${abierta === u ? "Cerrar" : "Editar"}</button>${u !== S.usuario ? `<button class="btn peligro chico" data-borrar="${esc(u)}">Eliminar</button>` : ""}</div>
             </div>
-            ${abierta === u ? `<form class="editar" data-form="${esc(u)}"><label class="campo2"><span>Nueva contraseña</span><span class="con-btn" style="text-transform:none;letter-spacing:0;margin:0"><input name="clave" required spellcheck="false" autocapitalize="none" value="${generarClave()}"><button type="button" class="btn sec" data-gen>Generar</button></span></label><div class="con-btn"><button class="btn guardar">Guardar</button><button type="button" class="btn sec" data-cancelar>Cancelar</button></div></form>` : ""}
+            ${abierta === u ? `<form class="editar" data-form="${esc(u)}" autocomplete="off">
+              <label class="campo2"><span>Nombre completo</span><input name="nombre" required value="${esc(cuentas.nombres[u])}"></label>
+              <label class="campo2"><span>Nueva contraseña</span><span class="con-btn"><input name="clave" spellcheck="false" autocapitalize="none" placeholder="Déjalo vacío para no cambiarla"><button type="button" class="btn sec" data-gen>Generar</button></span></label>
+              <label class="check"><input type="checkbox" name="admin" ${admins.includes(u) ? "checked" : ""} ${u === S.usuario ? "disabled" : ""}>Es administrador${u === S.usuario ? " (tu propia cuenta)" : ""}</label>
+              <p class="sub" style="margin:-6px 0 12px">El usuario (${esc(u)}) no se puede cambiar; si hace falta, crea una cuenta nueva y elimina esta.</p>
+              <div class="con-btn"><button class="btn guardar">Guardar cambios</button><button type="button" class="btn sec" data-cancelar>Cancelar</button></div></form>` : ""}
           </li>`).join("")}
         </ul>
       </section>
@@ -191,6 +195,15 @@ function credenciales(titulo, u, clave) {
     <button class="btn chico" type="button" onclick="navigator.clipboard.writeText(${esc(JSON.stringify(texto))}).then(()=>this.textContent='¡Copiado!')">Copiar datos</button></div>`;
 }
 
+// Sin conexión con GitHub no se puede guardar: avisar y llevar al paso del token
+function necesitaGitHub(dondeAvisar) {
+  if (conectado) return false;
+  const aviso = `<div class="msg mal">Para guardar cambios primero conecta GitHub (recuadro de arriba). Se hace una sola vez.</div>`;
+  if (dondeAvisar) dondeAvisar.innerHTML = aviso;
+  $("#p-github").scrollIntoView({ behavior: "smooth", block: "start" });
+  setTimeout(() => $("#token")?.focus(), 400);
+  return true;
+}
 async function conBoton(btn, texto, accion) {
   const antes = btn.textContent; btn.disabled = true; btn.textContent = texto;
   try { await accion(); } finally { btn.disabled = false; btn.textContent = antes; }
@@ -213,6 +226,7 @@ function eventos() {
     const res = $("#n-res");
     if (!/^[a-z0-9._-]{3,30}$/.test(u)) return res.innerHTML = `<div class="msg mal">El usuario debe tener de 3 a 30 letras o números, sin espacios ni tildes.</div>`;
     if (clave.length < 4) return res.innerHTML = `<div class="msg mal">La contraseña debe tener al menos 4 caracteres.</div>`;
+    if (necesitaGitHub(res)) return;
     conBoton($("#n-btn"), "Creando…", async () => {
       try {
         const d = await guardarCambio(S.llaveDatos, `Crear cuenta ${u}`, async (C, datos) => {
@@ -232,22 +246,31 @@ function eventos() {
   document.querySelectorAll("[data-gen]").forEach(b => b.onclick = () => { b.previousElementSibling.value = generarClave(); });
   document.querySelectorAll("[data-form]").forEach(f => f.onsubmit = e => {
     e.preventDefault();
-    const u = f.dataset.form, clave = f.clave.value.trim();
-    if (clave.length < 4) return alert("La contraseña debe tener al menos 4 caracteres.");
+    const u = f.dataset.form, clave = f.clave.value.trim(), nombre = f.nombre.value.trim().replace(/\s+/g, " ");
+    const admin = u === S.usuario ? true : f.admin.checked;
+    if (!nombre) return alert("Escribe el nombre.");
+    if (clave && clave.length < 4) return alert("La contraseña debe tener al menos 4 caracteres.");
+    if (necesitaGitHub()) return;
     conBoton(f.querySelector(".guardar"), "Guardando…", async () => {
       try {
-        const d = await guardarCambio(S.llaveDatos, `Cambiar contraseña de ${u}`, async C => {
-          C.accesos[await idUsuario(u)] = await accesoPara(C, u, clave, S.llaveDatos);
+        const d = await guardarCambio(S.llaveDatos, `Editar cuenta ${u}`, async (C, datos) => {
+          if (!datos.nombres[u]) throw new Error("Esa cuenta ya no existe.");
+          datos.nombres[u] = nombre;
+          datos.admins = datos.admins.filter(x => x !== u).concat(admin ? [u] : []);
+          if (clave) C.accesos[await idUsuario(u)] = await accesoPara(C, u, clave, S.llaveDatos);
         });
         cuentas = { nombres: d.nombres, admins: d.admins }; abierta = "";
-        if (u === S.usuario) { olvidarSesion(); }
-        pintar("", credenciales(`Contraseña nueva · ${d.nombres[u]}`, u, clave) +
-          (u === S.usuario ? `<div class="msg info">Cambiaste tu propia contraseña: en 1 a 2 minutos tendrás que entrar con la nueva.</div>` : `<div class="msg info">Su sesión anterior se cierra; entra con la nueva en 1 a 2 minutos.</div>`));
+        if (clave && u === S.usuario) olvidarSesion();
+        pintar("", clave
+          ? credenciales(`Cambios guardados · ${nombre}`, u, clave) +
+            `<div class="msg info">${u === S.usuario ? "Cambiaste tu propia contraseña: en 1 a 2 minutos tendrás que entrar con la nueva." : "Su sesión anterior se cierra; que entre con la nueva en 1 a 2 minutos."}</div>`
+          : `<div class="msg ok">Se guardaron los cambios de ${esc(nombre)}.</div>`);
       } catch (x) { pintar(errorTexto(x)); }
     });
   });
   document.querySelectorAll("[data-borrar]").forEach(b => b.onclick = () => {
     const u = b.dataset.borrar, nombre = cuentas.nombres[u];
+    if (necesitaGitHub()) return;
     if (!confirm(`¿Eliminar la cuenta de ${nombre} (${u})?\nYa no podrá entrar a la web.`)) return;
     conBoton(b, "Eliminando…", async () => {
       try {

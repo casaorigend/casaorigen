@@ -226,6 +226,7 @@ const IC = {
   try { s = await sesionGuardada(); }
   catch (e) { return $("#lista").innerHTML = `<div class="empty" style="margin-top:16px"><h3>Sin conexión</h3><p>No se pudo cargar la información. <button class="reintentar" onclick="location.reload()">Volver a intentar</button></p></div>`; }
   if (!s) return location.replace("index.html#ir=material");
+  if (esAdmin(s.datos, s.usuario)) return location.replace("admin.html");   // el admin solo usa el panel
   iniciarCabecera(s.datos, s.usuario);
   iniciar(s.datos);
 })();
