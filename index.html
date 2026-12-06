@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#21442d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Casa Origen">
+<title>Casa Origen · Stock inmobiliario</title>
+<link rel="icon" href="logo.jpg">
+<link rel="apple-touch-icon" href="logo.jpg">
+<link rel="preload" href="fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilos.css">
+<script src="data.js" id="datajs" async></script>
+</head>
+<body class="bloq">
+<div class="login" id="login">
+  <div class="puerta izq"></div><div class="puerta der"></div>
+  <div class="login-in">
+    <svg class="skyline" id="skyline" viewBox="0 0 320 150" aria-hidden="true"></svg>
+    <img class="login-logo" src="logo.jpg" alt="Casa Origen Inmobiliaria">
+    <h2>Stock inmobiliario</h2>
+    <p class="lema">Creamos espacios donde comienzan nuevas historias.</p>
+    <form class="login-card" id="login-form" novalidate>
+      <label class="campo"><input id="l-user" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder=" "><span>Usuario</span></label>
+      <label class="campo"><input id="l-pass" type="password" autocomplete="current-password" enterkeyhint="go" placeholder=" "><span>Contraseña</span>
+        <button type="button" class="ojo" id="l-ojo" aria-label="Mostrar contraseña"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></label>
+      <label class="recordar"><input type="checkbox" id="l-rec" checked><i></i>Mantener la sesión en este equipo</label>
+      <p class="l-error" id="l-error" role="alert"></p>
+      <button class="l-btn" id="l-btn" type="submit"><span>Ingresar</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </form>
+    <p class="l-pie">Acceso exclusivo para asesores</p>
+  </div>
+</div>
+
+<header>
+  <div class="top">
+    <img src="logo.jpg" alt="Casa Origen Inmobiliaria">
+    <div class="t">
+      <h1>Stock inmobiliario</h1>
+      <p>Creamos espacios donde comienzan nuevas historias.</p>
+    </div>
+    <button class="yo-btn" data-yo hidden aria-haspopup="menu" aria-expanded="false"><span class="yo-n"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg></button>
+  </div>
+  <div class="kpis" id="kpis"></div>
+</header>
+<div class="mini" id="mini" aria-hidden="true">
+  <div class="top">
+    <img src="logo.jpg" alt="">
+    <div class="t"><h1>Stock inmobiliario</h1></div>
+    <button class="yo-btn" data-yo hidden aria-haspopup="menu" aria-expanded="false" tabindex="-1"><span class="yo-n"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg></button>
+  </div>
+</div>
+<div class="menu" id="menu" role="menu" hidden>
+  <div class="quien"><b id="menu-nombre"></b><small id="menu-usuario"></small></div>
+  <button id="salir" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>Cerrar sesión</button>
+</div>
+
+<main>
+  <div class="tabs" role="tablist">
+    <button class="tab on" data-view="buscar">Buscar depa</button>
+    <button class="tab" data-view="stock">Proyectos</button>
+    <a class="tab" href="material.html">Material</a>
+  </div>
+
+  <section id="view-buscar">
+    <div class="filters" id="filters">
+      <div class="f"><div class="f-label">Distrito</div><div class="row" id="f-distrito"></div></div>
+      <div class="f"><div class="f-label">Presupuesto máximo</div>
+        <div class="row" id="f-precio">
+          <label class="money" id="money"><span>S/</span><input id="f-monto" inputmode="numeric" enterkeyhint="done" placeholder="Otro monto" aria-label="Otro monto"></label>
+        </div></div>
+      <div class="f"><div class="f-label">Dormitorios</div>
+        <div class="row even" id="f-dorm">
+          <button class="chip on" data-v="">Todos</button><button class="chip" data-v="1">1</button>
+          <button class="chip" data-v="2">2</button><button class="chip" data-v="3">3</button>
+        </div></div>
+      <div class="f"><div class="f-label">Etapa</div>
+        <div class="row" id="f-etapa">
+          <button class="chip on" data-v="">Todas</button><button class="chip" data-v="ok">Entrega inmediata</button>
+          <button class="chip" data-v="obra">En construcción</button><button class="chip" data-v="lanz">En lanzamiento</button>
+        </div></div>
+    </div>
+    <div class="summary">
+      <div class="txt" id="summary"></div>
+      <select id="f-orden" aria-label="Ordenar">
+        <option value="precio">Más baratos primero</option>
+        <option value="-precio">Más caros primero</option>
+        <option value="-area">Más grandes primero</option>
+        <option value="m2">Menor precio por m²</option>
+      </select>
+    </div>
+    <div class="grid" id="results"></div>
+  </section>
+
+  <section id="view-stock" hidden>
+    <div class="grid cards" id="stock"></div>
+  </section>
+
+  <footer id="footer"></footer>
+</main>
+
+<div class="float" id="float"><div class="ft" id="float-txt"></div><button id="float-btn">Filtros</button></div>
+
+<script>
+const $ = s => document.querySelector(s);
+
+// =====================================================================
+//  LOGIN: los datos vienen cifrados (AES-256) y solo se abren con un
+//  usuario y contraseña válidos (ver usuarios.json y actualizar_datos.py)
+// =====================================================================
+const CLAVE_SESION = "co-sesion";
+const te = new TextEncoder();
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64e = b => btoa(String.fromCharCode(...new Uint8Array(b)));
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+
+async function llaveDeUsuario(usuario, clave) {
+  const C = await datosListos;
+  const a = C.accesos[hex(await crypto.subtle.digest("SHA-256", te.encode(usuario)))];
+  const base = await crypto.subtle.importKey("raw", te.encode(usuario + ":" + clave), "PBKDF2", false, ["deriveKey"]);
+  const k = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: a ? b64d(a.sal) : new Uint8Array(16), iterations: C.iter, hash: "SHA-256" },
+    base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  if (!a) throw new Error("usuario");
+  return crypto.subtle.decrypt({ name: "AES-GCM", iv: b64d(a.iv) }, k, b64d(a.llave));
+}
+// data.js se descarga en paralelo (async) para no frenar la pantalla
+const datosListos = new Promise((ok, mal) => {
+  if (window.CIFRADO) return ok(window.CIFRADO);
+  const s = document.getElementById("datajs");
+  s.addEventListener("load", () => window.CIFRADO ? ok(window.CIFRADO) : mal(new Error("red")));
+  s.addEventListener("error", () => mal(new Error("red")));
+});
+async function textoDe(buf, C) {   // los datos vienen comprimidos (gzip) antes de cifrarse
+  if (!C.gz) return new TextDecoder().decode(buf);
+  return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+}
+async function abrirDatos(llave) {
+  const C = await datosListos;
+  const k = await crypto.subtle.importKey("raw", llave, "AES-GCM", false, ["decrypt"]);
+  return JSON.parse(await textoDe(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64d(C.iv) }, k, b64d(C.datos)), C));
+}
+function olvidarSesion() { localStorage.removeItem(CLAVE_SESION); sessionStorage.removeItem(CLAVE_SESION); }
+
+// ---- Skyline dorado: se dibuja y sus ventanas se encienden ----
+const ventanas = [];
+(function dibujarSkyline() {
+  const ns = "http://www.w3.org/2000/svg", svg = $("#skyline"), SUELO = 148;
+  const edificios = [[8, 44, 70], [56, 38, 104], [98, 62, 138], [164, 40, 92], [208, 54, 120], [266, 46, 80]];
+  const el = (tag, attrs) => { const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
+  el("line", { class: "suelo", x1: 0, x2: 320, y1: SUELO, y2: SUELO });
+  edificios.forEach(([x, w, h], i) => {
+    const top = SUELO - h;
+    let d = `M${x} ${SUELO} V${top} H${x + w} V${SUELO}`;
+    if (i === 2) d = `M${x} ${SUELO} V${top + 8} L${x + w / 2} ${top - 6} L${x + w} ${top + 8} V${SUELO} M${x + w / 2} ${top - 6} V${top - 18}`;
+    const p = el("path", { class: "trazo", d, pathLength: 1 });
+    p.style.animationDelay = i * 0.12 + "s";
+    const cols = Math.floor((w - 8) / 10), off = x + (w - cols * 10) / 2 + 2.5;
+    for (let y = top + (i === 2 ? 16 : 8); y < SUELO - 12; y += 12)
+      for (let c = 0; c < cols; c++) ventanas.push(el("rect", { class: "ven", x: off + c * 10, y, width: 5, height: 6, rx: .6 }));
+  });
+  ventanas.sort(() => Math.random() - .5);
+})();
+let encendidas = 0, titileo;
+function encender(n) {
+  encendidas = Math.max(0, Math.min(ventanas.length, n));
+  ventanas.forEach((v, i) => v.classList.toggle("luz", i < encendidas));
+}
+function titilar() {
+  clearInterval(titileo);
+  titileo = setInterval(() => {
+    const i = Math.floor(Math.random() * ventanas.length), j = Math.floor(Math.random() * ventanas.length);
+    [ventanas[i], ventanas[j]] = [ventanas[j], ventanas[i]];
+    encender(encendidas);
+  }, 900);
+}
+
+// ---- Formulario ----
+const BASE_LUCES = 6;
+$("#l-pass").addEventListener("input", e => encender(BASE_LUCES + e.target.value.length * 4));
+$("#l-user").addEventListener("input", e => { if (!$("#l-pass").value) encender(BASE_LUCES + Math.min(e.target.value.length, 4)); });
+$("#l-ojo").onclick = () => {
+  const p = $("#l-pass"), ver = p.type === "password";
+  p.type = ver ? "text" : "password";
+  $("#l-ojo").setAttribute("aria-label", ver ? "Ocultar contraseña" : "Mostrar contraseña");
+  $("#l-ojo").style.opacity = ver ? 1 : .8;
+  p.focus();
+};
+$("#l-user").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("#l-pass").focus(); } });
+$("#login-form").onsubmit = async e => {
+  e.preventDefault();
+  const usuario = $("#l-user").value.trim().toLowerCase(), clave = $("#l-pass").value;
+  const err = $("#l-error"), btn = $("#l-btn");
+  if (!usuario || !clave) { err.textContent = "Escribe tu usuario y contraseña."; sacudir(); return; }
+  if (!window.crypto || !crypto.subtle) { err.textContent = "Este navegador no permite abrir los datos. Usa Chrome, Edge o Safari actualizados."; return; }
+  err.textContent = "";
+  btn.disabled = true; btn.innerHTML = `<i class="giro"></i><span>Verificando…</span>`;
+  try {
+    const llave = await llaveDeUsuario(usuario, clave);
+    const datos = await abrirDatos(llave);
+    olvidarSesion();
+    ($("#l-rec").checked ? localStorage : sessionStorage).setItem(CLAVE_SESION, JSON.stringify({ u: usuario, k: b64e(llave) }));
+    entrar(datos, false, usuario);
+  } catch (x) {
+    if (x.message === "red") { errorDeRed(); btn.disabled = false; btn.innerHTML = `<span>Ingresar</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`; return; }
+    err.textContent = "Usuario o contraseña incorrectos.";
+    btn.disabled = false; btn.innerHTML = `<span>Ingresar</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
+    encender(0); setTimeout(() => encender(BASE_LUCES), 500);
+    sacudir(); $("#l-pass").select();
+  }
+};
+function sacudir() { const c = $("#login-form"); c.classList.remove("sacudir"); void c.offsetWidth; c.classList.add("sacudir"); }
+
+function mostrarUsuario(datos, usuario) {
+  const nombre = (datos.nombres || {})[usuario] || usuario.charAt(0).toUpperCase() + usuario.slice(1);
+  const partes = nombre.trim().split(/\s+/);
+  document.querySelectorAll(".yo-n").forEach(e => e.textContent = partes[0]);
+  document.querySelectorAll("[data-yo]").forEach(b => b.hidden = false);
+  $("#menu-nombre").textContent = nombre;
+  $("#menu-usuario").textContent = "Usuario: " + usuario;
+}
+function entrar(datos, rapido, usuario) {
+  if (new URLSearchParams(location.hash.slice(1)).get("ir") === "material") {   // venía de material.html
+    if (rapido) return location.replace("material.html");
+    encender(ventanas.length); $("#login").classList.add("abriendo");
+    return setTimeout(() => location.replace("material.html"), 450);
+  }
+  mostrarUsuario(datos, usuario);
+  iniciarApp(datos);
+  const L = $("#login");
+  clearInterval(titileo);
+  if (rapido) { L.remove(); document.body.classList.remove("bloq"); return; }
+  encender(ventanas.length);
+  document.activeElement?.blur();
+  setTimeout(() => L.classList.add("abriendo"), 350);
+  setTimeout(() => { L.classList.add("abierta"); document.body.classList.remove("bloq"); window.scrollTo(0, 0); }, 800);
+  setTimeout(() => L.remove(), 1900);
+}
+function errorDeRed() {
+  $("#l-error").innerHTML = 'No se pudo cargar la información. Revisa tu conexión y <button type="button" class="reintentar" onclick="location.reload()">vuelve a intentar</button>.';
+}
+function mostrarLogin() {
+  $("#login").classList.add("listo");
+  encender(BASE_LUCES); titilar();
+  if (matchMedia("(min-width:760px)").matches) setTimeout(() => $("#l-user").focus(), 400);
+}
+
+(async () => {
+  const guardada = localStorage.getItem(CLAVE_SESION) || sessionStorage.getItem(CLAVE_SESION);
+  if (guardada) {
+    try { const s = JSON.parse(guardada); return entrar(await abrirDatos(b64d(s.k)), true, s.u); }
+    catch (e) {
+      if (e.message === "red") { mostrarLogin(); return errorDeRed(); }   // sin internet: no se borra la sesión
+      olvidarSesion();   // los datos se regeneraron o la sesión ya no es válida
+    }
+  }
+  mostrarLogin();
+  datosListos.catch(errorDeRed);
+})();
+
+$("#salir").onclick = () => { olvidarSesion(); location.hash = ""; location.reload(); };
+
+// ---- Menú del usuario ----
+let botonMenu = null;
+function cerrarMenu() {
+  $("#menu").hidden = true;
+  botonMenu?.setAttribute("aria-expanded", "false"); botonMenu = null;
+}
+document.querySelectorAll("[data-yo]").forEach(b => b.onclick = e => {
+  e.stopPropagation();
+  if (botonMenu === b) return cerrarMenu();
+  cerrarMenu();
+  const r = b.getBoundingClientRect(), m = $("#menu");
+  m.style.top = r.bottom + 8 + "px";
+  m.style.right = Math.max(8, innerWidth - r.right) + "px";
+  m.hidden = false; b.setAttribute("aria-expanded", "true"); botonMenu = b;
+});
+document.addEventListener("click", e => { if (botonMenu && !e.target.closest("#menu")) cerrarMenu(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarMenu(); });
+addEventListener("scroll", () => { if (botonMenu) cerrarMenu(); }, { passive: true });
+
+// ---- Barra compacta: aparece cuando la cabecera sale de la pantalla ----
+new IntersectionObserver(([e]) => {
+  const ver = !e.isIntersecting;
+  $("#mini").classList.toggle("show", ver);
+  $("#mini").setAttribute("aria-hidden", !ver);
+  $("#mini [data-yo]").tabIndex = ver ? 0 : -1;
+}, { rootMargin: "-40px 0px 0px 0px" }).observe($("header"));
+
+// =====================================================================
+//  APLICACIÓN (se inicia después del login)
+// =====================================================================
+function iniciarApp(D) {
+const NF = new Intl.NumberFormat("es-PE", { maximumFractionDigits: 0 });   // un solo formateador (más rápido)
+const NF2 = new Intl.NumberFormat("es-PE", { maximumFractionDigits: 2 });
+const soles = n => "S/ " + NF.format(Math.round(n));
+const corto = n => n >= 1e6 ? "S/ " + NF2.format(n / 1e6) + " M" : "S/ " + Math.round(n / 1000) + " mil";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fichas = Object.fromEntries(D.proyectos.map(p => [p.proyecto, p]));
+const distritos = [...new Set(D.unidades.map(u => u.distrito))].sort();
+const PRESUPUESTOS = [350000, 400000, 450000, 500000, 600000, 700000, 800000];
+const POR_PAGINA = 5;
+const state = { distrito: "", precio: null, dorm: "", etapa: "", orden: "precio" };
+const ICON_PIN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>`;
+const entregaTxt = e => e === "inmediata" ? "Inmediata" : e;
+const ETAPAS = { ok: "Entrega inmediata", obra: "En construcción", lanz: "En lanzamiento" };
+function etapaClave(e) {
+  const n = (e || "").toLowerCase();
+  return n.includes("inmediata") ? "ok" : n.includes("constru") ? "obra" : n.includes("lanza") ? "lanz" : "";
+}
+function etapaTag(e) {
+  if (!e) return "";
+  const k = etapaClave(e);
+  const txt = ETAPAS[k] || e.charAt(0) + e.slice(1).toLowerCase();
+  return `<span class="tag etapa ${k}">${esc(txt)}</span>`;
+}
+const etapaDe = u => etapaClave((fichas[u.ref] || {}).etapa);
+const dormTxt = d => d ? `${d} dorm.` : "";
+
+// ---------- Cabecera ----------
+$("#kpis").innerHTML = [
+  [D.proyectos.length, "Proyectos"],
+  [NF.format(D.unidades.length), "Depas"],
+  [distritos.length, "Distritos"],
+  [`<small>S/</small>${Math.round(Math.min(...D.unidades.map(u => u.precio)) / 1000)}<small>mil</small>`, "Desde"],
+].map(([v, t]) => `<div class="kpi"><b>${v}</b><span>${t}</span></div>`).join("");
+$("#footer").textContent = `Casa Origen · Compra, venta e inversión inmobiliaia`;
+
+// ---------- Filtros ----------
+$("#f-distrito").innerHTML = [["", "Todos"], ...distritos.map(d => [d, d])]
+  .map(([v, t]) => `<button class="chip" data-v="${esc(v)}">${esc(t)}</button>`).join("");
+$("#f-precio").insertAdjacentHTML("afterbegin", [["", "Sin límite"], ...PRESUPUESTOS.map(p => [p, corto(p)])]
+  .map(([v, t]) => `<button class="chip" data-v="${v}">${t}</button>`).join(""));
+
+$("#f-distrito").onclick = e => { const b = e.target.closest(".chip"); if (b) aplicar({ distrito: b.dataset.v }); };
+$("#f-precio").onclick = e => { const b = e.target.closest(".chip"); if (b) aplicar({ precio: b.dataset.v ? +b.dataset.v : null }); };
+$("#f-dorm").onclick = e => { const b = e.target.closest(".chip"); if (b) aplicar({ dorm: b.dataset.v }); };
+$("#f-etapa").onclick = e => { const b = e.target.closest(".chip"); if (b) aplicar({ etapa: b.dataset.v }); };
+$("#f-orden").onchange = e => aplicar({ orden: e.target.value });
+$("#f-monto").oninput = e => {
+  const n = parseInt(e.target.value.replace(/\D/g, ""), 10);
+  e.target.value = isNaN(n) ? "" : NF.format(n);
+  state.precio = isNaN(n) ? null : n;
+  render();
+};
+$("#f-monto").onkeydown = e => { if (e.key === "Enter") e.target.blur(); };
+
+function aplicar(f, scroll) {
+  Object.assign(state, f);
+  if ("precio" in f) $("#f-monto").value = "";
+  render();
+  if (scroll) $("#filters").scrollIntoView();
+}
+
+function syncUI() {
+  const marcar = (sel, val) => document.querySelectorAll(sel + " .chip").forEach(c => c.classList.toggle("on", c.dataset.v === String(val ?? "")));
+  marcar("#f-distrito", state.distrito);
+  marcar("#f-dorm", state.dorm);
+  marcar("#f-etapa", state.etapa);
+  const propio = state.precio != null && !PRESUPUESTOS.includes(state.precio);
+  marcar("#f-precio", propio ? "x" : state.precio);
+  if (propio && document.activeElement !== $("#f-monto")) $("#f-monto").value = NF.format(state.precio);
+  $("#money").classList.toggle("on", propio);
+  $("#f-orden").value = state.orden;
+  // mantener visible el chip activo
+  document.querySelectorAll(".row .chip.on").forEach(c => {
+    const r = c.parentElement;
+    if (r.scrollWidth > r.clientWidth && (c.offsetLeft < r.scrollLeft || c.offsetLeft + c.offsetWidth > r.scrollLeft + r.clientWidth)) r.scrollLeft = c.offsetLeft - 14;
+  });
+}
+
+// ---------- Estado en la URL (para compartir búsquedas y volver atrás) ----------
+function leerURL() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  state.distrito = q.get("distrito") || "";
+  state.precio = q.get("hasta") ? +q.get("hasta") : null;
+  state.dorm = q.get("dorm") || "";
+  state.etapa = ETAPAS[q.get("etapa")] ? q.get("etapa") : "";
+  state.orden = q.get("orden") || "precio";
+}
+function escribirURL() {
+  const q = new URLSearchParams();
+  if (state.distrito) q.set("distrito", state.distrito);
+  if (state.precio != null) q.set("hasta", state.precio);
+  if (state.dorm) q.set("dorm", state.dorm);
+  if (state.etapa) q.set("etapa", state.etapa);
+  if (state.orden !== "precio") q.set("orden", state.orden);
+  try { history.replaceState(null, "", q.toString() ? "#" + q : location.pathname); } catch (e) {}
+}
+
+// ---------- Búsqueda ----------
+function filtrar({ distrito = state.distrito, precio = state.precio, dorm = state.dorm, etapa = state.etapa } = {}) {
+  return D.unidades.filter(u =>
+    (!distrito || u.distrito === distrito) &&
+    (precio == null || u.precio <= precio) &&
+    (!dorm || u.dorm === +dorm) &&
+    (!etapa || etapaDe(u) === etapa));
+}
+function ordenar(list) {
+  const f = { precio: u => u.precio, "-precio": u => -u.precio, "-area": u => -u.area, m2: u => u.precio / u.area }[state.orden];
+  return list.sort((a, b) => f(a) - f(b));
+}
+function descripcion() {
+  return [state.dorm && `de <b>${state.dorm} dorm.</b>`, state.distrito && `en <b>${esc(state.distrito)}</b>`,
+    state.precio != null && `hasta <b>${soles(state.precio)}</b>`,
+    state.etapa && `· <b>${ETAPAS[state.etapa].toLowerCase()}</b>`].filter(Boolean).join(" ");
+}
+
+let grupos = new Map();
+function render() {
+  syncUI();
+  escribirURL();
+  const res = ordenar(filtrar());
+  grupos = new Map();
+  res.forEach(u => { const k = u.ref || u.proyecto; if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(u); });
+  const hayFiltro = state.distrito || state.dorm || state.etapa || state.precio != null;
+  $("#summary").innerHTML = res.length
+    ? `<b>${res.length}</b> depa${res.length > 1 ? "s" : ""} en <b>${grupos.size}</b> proyecto${grupos.size > 1 ? "s" : ""}` +
+      (hayFiltro ? ` · <button class="reset" id="reset">Limpiar filtros</button>` : "")
+    : "";
+  $("#float-txt").innerHTML = res.length ? `<b>${res.length}</b> depas ${descripcion()}` : "Sin resultados";
+  $("#results").innerHTML = res.length ? [...grupos.entries()].map(([ref, us]) => tarjeta(ref, us)).join("") : sinResultados();
+  $("#reset")?.addEventListener("click", () => aplicar({ distrito: "", precio: null, dorm: "", etapa: "" }));
+}
+
+function sinResultados() {
+  const alts = [];
+  const add = (f, titulo) => {
+    const r = filtrar(f);
+    if (!r.length) return;
+    alts.push(`<button data-alt='${esc(JSON.stringify(f))}'>${titulo}<small>${r.length} depas · desde ${soles(Math.min(...r.map(u => u.precio)))}</small></button>`);
+  };
+  if (state.etapa) add({ etapa: "" }, `Cualquier etapa`);
+  if (state.dorm && state.distrito) {
+    add({ dorm: "" }, `Otros dormitorios en ${esc(state.distrito)}`);
+    add({ distrito: "" }, `${dormTxt(state.dorm)} en otros distritos`);
+    add({ precio: null }, `${dormTxt(state.dorm)} en ${esc(state.distrito)} sin límite de precio`);
+  } else if (state.dorm) add({ dorm: "" }, `Cualquier n.º de dormitorios`);
+  else if (state.distrito) add({ distrito: "" }, `Todos los distritos`);
+  if (state.precio != null) {
+    const r = filtrar({ precio: null });
+    if (r.length) { const m = Math.ceil(Math.min(...r.map(u => u.precio)) / 1000) * 1000; add({ precio: m }, `Subir presupuesto a ${soles(m)}`); }
+  }
+  let nota = "";
+  if (state.distrito && state.dorm) {
+    const tiene = [...new Set(D.unidades.filter(u => u.distrito === state.distrito).map(u => u.dorm))].sort();
+    if (!tiene.includes(+state.dorm)) nota = `<p>En ${esc(state.distrito)} solo hay depas de ${tiene.join(" y ")} dormitorio${tiene.length > 1 || tiene[0] > 1 ? "s" : ""}.</p>`;
+  }
+  return `<div class="empty"><h3>No hay depas ${descripcion()}</h3>${nota}
+    ${alts.length ? `<p><b>Prueba con:</b></p><div class="alt">${alts.join("")}</div>` : ""}</div>`;
+}
+
+function mapa(p, distrito) {
+  return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${p.direccion}, ${distrito}, Lima, Perú`);
+}
+
+function filaUnidad(u) {
+  const vista = u.vista && u.vista.trim() !== "-" ? ` · Vista ${esc(u.vista)}` : "";
+  return `<li class="unit">
+    <div class="info"><div class="t1">Depa ${esc(u.numero)} · Piso ${esc(u.piso)}</div>
+      <div class="t2">${esc(u.tipologia)}</div>
+      <div class="t3">${u.area.toFixed(1)} m²${vista}</div></div>
+    <div class="pr"><b>${soles(u.precio)}</b><small>${soles(u.precio / u.area)}/m²</small></div>
+  </li>`;
+}
+
+function tarjeta(ref, us) {
+  const p = fichas[ref] || {};
+  const min = Math.min(...us.map(u => u.precio));
+  const est = typeof p.estacionamiento === "number" ? soles(p.estacionamiento) : (p.estacionamiento || "—");
+  const fact = arr => arr.filter(([, v]) => v != null && v !== "").map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("");
+  const principales = fact([["Entrega", entregaTxt(p.entrega)], ["Estac. desde", est], ["Pisos", p.pisos], ["Disponibles", p.disponibles != null ? `${p.disponibles} de ${p.construidas}` : null]]);
+  const extra = fact([["Banco", p.banco], ["Mantenimiento m²", p.mantenimiento], ["Piloto", p.piloto], ["Comisión (inc. IGV)", p.comision], ["Segmento", p.segmento]]);
+  const tipos = [...new Set(us.map(u => u.dorm))].sort().map(d => `<span class="tag">${d}D</span>`).join("");
+  const resto = us.length - POR_PAGINA;
+  return `<article class="proj" data-ref="${esc(ref)}">
+    <div class="proj-head">
+      <div class="l1"><h3>${esc(ref)}</h3><div class="from"><small>desde</small><b>${corto(min)}</b></div></div>
+      <div class="tags"><span class="tag v">${esc(us[0].distrito)}</span>${etapaTag(p.etapa)}${tipos}</div>
+      ${p.direccion ? `<a class="addr" href="${mapa(p, us[0].distrito)}" target="_blank" rel="noopener">${ICON_PIN}<span>${esc(p.direccion)}</span></a>` : ""}
+    </div>
+    <dl class="facts" style="margin:0">${principales}</dl>
+    ${extra ? `<button class="more-btn" data-more>+ Más datos del proyecto</button><dl class="facts more" style="margin:0" hidden>${extra}</dl>` : ""}
+    <ul class="units${us.length > 1 ? " wide" : ""}">${us.slice(0, POR_PAGINA).map(filaUnidad).join("")}</ul>
+    ${resto > 0 ? `<button class="show-all" data-all>Ver ${resto} depa${resto > 1 ? "s" : ""} más ↓</button>` : ""}
+  </article>`;
+}
+
+$("#results").onclick = e => {
+  const alt = e.target.closest("[data-alt]");
+  if (alt) return aplicar(JSON.parse(alt.dataset.alt), true);
+  const more = e.target.closest("[data-more]");
+  if (more) { const dl = more.nextElementSibling; dl.hidden = !dl.hidden; more.textContent = dl.hidden ? "+ Más datos del proyecto" : "− Menos datos"; return; }
+  const all = e.target.closest("[data-all]");
+  if (all) {
+    const card = all.closest(".proj");
+    card.querySelector(".units").insertAdjacentHTML("beforeend", grupos.get(card.dataset.ref).slice(POR_PAGINA).map(filaUnidad).join(""));
+    all.remove();
+  }
+};
+
+// ---------- Vista "Proyectos" ----------
+function renderStock() {
+  const distDe = {}, cuenta = {};
+  D.unidades.forEach(u => { if (u.ref) { distDe[u.ref] = u.distrito; cuenta[u.ref] = (cuenta[u.ref] || 0) + 1; } });
+  $("#stock").innerHTML = D.proyectos.map(p => {
+    const dist = distDe[p.proyecto];
+    const pct = p.construidas && p.disponibles != null ? Math.round(p.disponibles / p.construidas * 100) : null;
+    const est = typeof p.estacionamiento === "number" ? soles(p.estacionamiento) : (p.estacionamiento || "—");
+    const facts = [["Entrega", entregaTxt(p.entrega)], ["Pisos", p.pisos], ["Estac. desde", est],
+      ["Disponibles", p.disponibles != null ? `${p.disponibles} de ${p.construidas}` + (pct != null ? `<div class="bar"><i style="width:${pct}%"></i></div>` : "") : "—"]]
+      .map(([k, v]) => `<div><dt>${k}</dt><dd>${k === "Disponibles" ? v : esc(v ?? "—")}</dd></div>`).join("");
+    return `<article class="stock-card">
+      <h3>${esc(p.proyecto)}</h3>
+      <div class="tags"><span class="tag v">${esc(dist || p.distrito)}</span>${etapaTag(p.etapa)}${p.segmento ? `<span class="tag">${esc(p.segmento)}</span>` : ""}</div>
+      ${p.direccion ? `<a class="addr" href="${mapa(p, dist || p.distrito)}" target="_blank" rel="noopener">${ICON_PIN}<span>${esc(p.direccion)}</span></a>` : ""}
+      <dl class="facts">${facts}</dl>
+      ${dist ? `<button class="go" data-d="${esc(dist)}" data-ref="${esc(p.proyecto)}">Ver sus ${cuenta[p.proyecto]} depas disponibles</button>` : `<button class="go" disabled>Sin depas en la lista de precios</button>`}
+    </article>`;
+  }).join("");
+}
+$("#stock").onclick = e => {
+  const b = e.target.closest(".go[data-d]");
+  if (b) {
+    switchTab("buscar"); aplicar({ distrito: b.dataset.d, precio: null, dorm: "", etapa: "" });
+    const card = [...document.querySelectorAll(".proj")].find(c => c.dataset.ref === b.dataset.ref);
+    (card || $("#filters")).scrollIntoView({ behavior: "instant", block: "start" });
+  }
+};
+
+function switchTab(v) {
+  document.querySelectorAll(".tab[data-view]").forEach(t => t.classList.toggle("on", t.dataset.view === v));
+  $("#view-buscar").hidden = v !== "buscar";
+  $("#view-stock").hidden = v !== "stock";
+  actualizarFlotante();
+}
+document.querySelectorAll(".tab[data-view]").forEach(t => t.onclick = () => switchTab(t.dataset.view));
+
+// ---------- Barra flotante: aparece cuando los filtros salen de la pantalla ----------
+let filtrosVisibles = true;
+function actualizarFlotante() { $("#float").classList.toggle("show", !filtrosVisibles && !$("#view-buscar").hidden); }
+new IntersectionObserver(([e]) => { filtrosVisibles = e.isIntersecting; actualizarFlotante(); }).observe($("#filters"));
+$("#float-btn").onclick = () => $("#filters").scrollIntoView();
+
+const verStock = new URLSearchParams(location.hash.slice(1)).get("tab") === "stock";
+leerURL();
+renderStock();
+render();
+if (verStock) switchTab("stock");
+}
+</script>
+<script>
+// Guardar la web en el celular (solo cuando está publicada en internet)
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "127.0.0.1"))
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+</script>
+</body>
+</html>

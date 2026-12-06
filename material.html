@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#21442d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Casa Origen">
+<title>Casa Origen · Material de ventas</title>
+<link rel="icon" href="logo.jpg">
+<link rel="apple-touch-icon" href="logo.jpg">
+<link rel="preload" href="fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilos.css">
+<script src="data.js" id="datajs" async></script>
+<style>
+  /* ---------- Catálogo destacado ---------- */
+  .catalogo{display:flex;align-items:center;gap:16px;background:var(--verde);color:var(--crema);border-radius:var(--radius);padding:16px;margin-bottom:14px;text-decoration:none;position:relative;overflow:hidden;border:1px solid rgba(220,197,142,.35)}
+  .catalogo::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;border:1px solid rgba(220,197,142,.18)}
+  .catalogo img{width:74px;height:124px;object-fit:cover;flex:none;border-radius:6px;box-shadow:0 8px 20px rgba(0,0,0,.35);background:#fff}
+  .catalogo .k{font-size:11px;color:var(--dorado);text-transform:uppercase;letter-spacing:.14em;font-weight:600}
+  .catalogo h2{margin:4px 0 2px;font:600 18px/1.2 var(--serif);color:var(--crema);letter-spacing:.03em}
+  .catalogo .m{font-size:13px;color:var(--arena);opacity:.85}
+  .catalogo .abrir{display:inline-flex;align-items:center;gap:6px;margin-top:10px;height:38px;padding:0 16px;border-radius:999px;background:var(--dorado);color:var(--verde);font-weight:600;font-size:14px}
+  .catalogo .abrir svg{width:16px;height:16px}
+
+  /* ---------- Buscador ---------- */
+  .buscar{position:relative;display:block;margin:0 14px 12px}
+  .buscar svg{position:absolute;left:14px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--dorado-osc)}
+  .buscar input{width:100%;height:46px;font:inherit;font-size:16px;padding:0 14px 0 42px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink)}
+  .buscar input:focus{outline:2px solid var(--verde);outline-offset:-1px}
+
+  /* ---------- Tarjeta de proyecto ---------- */
+  .mat-grid{display:grid;gap:14px}
+  .pcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+  .foto{position:relative;aspect-ratio:16/10;background:#e9e1cf;overflow:hidden}
+  .foto img{width:100%;height:100%;object-fit:cover;display:block}
+  .foto::after{content:"";position:absolute;inset:auto 0 0;height:55%;background:linear-gradient(transparent,rgba(16,34,22,.78))}
+  .foto .sobre{position:absolute;left:14px;right:14px;bottom:12px;z-index:1}
+  .foto h3{margin:0;font:600 20px/1.15 var(--serif);color:#fff;letter-spacing:.03em;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+  .foto .tags{margin-top:6px}
+  .foto .tag{background:rgba(255,253,248,.92)}
+  .foto .tag.v{background:var(--verde)}
+  .cuerpo{padding:12px 16px 14px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .cuerpo .addr{margin-top:0}
+  .stock-l{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;background:var(--suave);border:1px solid var(--line);text-decoration:none;color:var(--verde);font-size:14px}
+  .stock-l b{font-variant-numeric:tabular-nums}
+  .stock-l svg{width:16px;height:16px;flex:none;color:var(--dorado-osc)}
+  .stock-l.no{color:var(--muted);background:none;border-style:dashed}
+  .docs{display:grid;gap:8px}
+  .doc{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;text-decoration:none;color:var(--ink);transition:border-color .15s,transform .1s}
+  .doc:active{transform:scale(.99)}
+  .doc:hover{border-color:var(--dorado)}
+  .doc .ic{width:40px;height:40px;flex:none;border-radius:10px;display:grid;place-items:center;background:var(--verde);color:var(--dorado)}
+  .doc .ic svg{width:20px;height:20px}
+  .doc .tx{flex:1;min-width:0}
+  .doc .tx b{display:block;font-size:15px;font-weight:600;color:var(--verde)}
+  .doc .tx small{color:var(--muted);font-size:12.5px}
+  .doc .go-ic{width:18px;height:18px;flex:none;color:var(--dorado-osc)}
+  .t360 .f-label{padding:0;margin:2px 0 8px}
+  .t360 .lst{display:flex;flex-wrap:wrap;gap:8px}
+  .t360 a{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--dorado);color:var(--verde);text-decoration:none;font-size:14px;font-weight:500;background:#fffaf0}
+  .t360 a svg{width:18px;height:18px;color:var(--dorado-osc)}
+  .t360 .refx{display:block;margin-top:6px;font-size:12.5px;color:var(--muted)}
+  .sin{font-size:13px;color:var(--muted);font-style:italic}
+  .seccion{margin:22px 2px 10px;font:italic 600 22px/1.2 var(--script);color:var(--verde)}
+  .seccion small{display:block;font:400 13px/1.3 var(--sans);font-style:normal;color:var(--muted)}
+  .empty{background:#f5ead2;border:1px solid var(--arena);color:#4f3c16;border-radius:var(--radius);padding:16px}
+  .empty h3{margin:0 0 6px;font:italic 600 22px/1.2 var(--script);color:var(--verde)}
+  @media (min-width:760px){
+    .mat-grid{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+    .catalogo{padding:20px 24px}
+    .catalogo img{width:90px;height:150px}
+    .catalogo h2{font-size:24px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <img src="logo.jpg" alt="Casa Origen Inmobiliaria">
+    <div class="t">
+      <h1>Material de ventas</h1>
+      <p>Brochures, planos y recorridos virtuales de cada proyecto.</p>
+    </div>
+    <button class="yo-btn" data-yo hidden aria-haspopup="menu" aria-expanded="false"><span class="yo-n"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg></button>
+  </div>
+  <div class="kpis" id="kpis"></div>
+</header>
+<div class="mini" id="mini" aria-hidden="true">
+  <div class="top">
+    <img src="logo.jpg" alt="">
+    <div class="t"><h1>Material de ventas</h1></div>
+    <button class="yo-btn" data-yo hidden aria-haspopup="menu" aria-expanded="false" tabindex="-1"><span class="yo-n"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg></button>
+  </div>
+</div>
+<div class="menu" id="menu" role="menu" hidden>
+  <div class="quien"><b id="menu-nombre"></b><small id="menu-usuario"></small></div>
+  <button id="salir" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>Cerrar sesión</button>
+</div>
+
+<main>
+  <div class="tabs">
+    <a class="tab" href="index.html">Buscar depa</a>
+    <a class="tab" href="index.html#tab=stock">Proyectos</a>
+    <span class="tab on">Material</span>
+  </div>
+
+  <a class="catalogo" id="catalogo" target="_blank" rel="noopener">
+    <img src="img/catalogo.webp" alt="" width="90" height="150" fetchpriority="high">
+    <div>
+      <div class="k">Para enviar al cliente</div>
+      <h2>Catálogo de proyectos 2025</h2>
+      <div class="m">Todos los proyectos en un solo PDF · 35 páginas · 18 MB</div>
+      <span class="abrir">Abrir catálogo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+    </div>
+  </a>
+
+  <div class="filters" id="filters">
+    <label class="buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Buscar proyecto, distrito o dirección" enterkeyhint="search" aria-label="Buscar"></label>
+    <div class="f"><div class="f-label">Distrito</div><div class="row" id="f-dist"></div></div>
+    <div class="f"><div class="f-label">Material</div>
+      <div class="row" id="f-tipo">
+        <button class="chip on" data-v="">Todo</button><button class="chip" data-v="brochure">Brochure</button>
+        <button class="chip" data-v="planos">Planos</button><button class="chip" data-v="tours">Recorrido 360°</button>
+      </div></div>
+  </div>
+
+  <div id="lista"></div>
+  <footer id="footer"></footer>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+// =====================================================================
+//  MATERIAL (archivos de la carpeta "2. BROCHURES + PLANOS + VISTAS VIRTUALES")
+//  Para agregar algo: copiar un bloque y cambiar los nombres de archivo.
+//  pags / mb: páginas y peso del PDF (solo informativo).
+// =====================================================================
+const CARPETA = "2. BROCHURES + PLANOS + VISTAS VIRTUALES/";
+const CATALOGO = "CATALOGO PROYECTOS COMPLETO 2025.pdf";
+const MATERIAL = [
+  { nombre: "Concepto Unity Park", distrito: "Surco", foto: "unity-park", refs: ["Concepto Unity Park Etapa 1", "Concepto Unity Park Etapa 2"],
+    referencia: "Frente al Parque de la Amistad",
+    brochure: ["BROCHURES/BROCHURE- CONCEPTO - SURCO 2025.pdf", 13, 21.4],
+    planos: ["PLANOS/BOOK UNITY PARK ETAPA 1 Y 2.pdf", 50, 45.8],
+    tours: [["Vista del edificio", "https://360.nerdstudio.pe/recorridovirtual/imagina/drone/unitypark/index.htm"],
+      ["1 dorm.", "https://kuula.co/share/collection/71BTB?logo=-1&info=0&logosize=92&fs=1&vr=0&thumbs=1"],
+      ["2 dorm.", "https://kuula.co/share/collection/71Wtg?logo=-1&info=0&fs=1&vr=1&thumbs=1"],
+      ["3 dorm.", "https://kuula.co/share/collection/7ZL4n?logo=-1&info=0&fs=1&vr=1&thumbs=1&inst=es"]] },
+  { nombre: "Concepto Family Too", distrito: "San Miguel", foto: "family-too", refs: ["Concepto Family Too"],
+    referencia: "Metro La Marina",
+    brochure: ["BROCHURES/BROCHURE- CONCEPTO FT SAN MIGUEL 2025.pdf", 13, 2.7],
+    planos: ["PLANOS/BOOK FAMILY TOO OFICIAL.pdf", 46, 32.3],
+    tours: [["Vista calle", "https://360.nerdstudio.pe/recorridovirtual/imagina/drone/familytoo/index.htm"],
+      ["2 dorm.", "https://kuula.co/share/hn1bK/collection/7D4pQ?logo=-1&info=0&fs=1&vr=0&thumbs=1"],
+      ["3 dorm.", "https://kuula.co/share/5XXTV/collection/7X0Pr?logo=-1&info=0&fs=1&vr=1&thumbs=1&inst=es"]] },
+  { nombre: "Concepto Ocean Breath", distrito: "San Miguel", foto: "ocean-breath", refs: ["Concepto Ocean Breath"],
+    referencia: "Cuadra 28 de la Costanera",
+    brochure: ["BROCHURES/CONCEPTO  - SAN MIGUEL LANZAMIENTO COSTANERA 2025.pdf", 13, 37.3],
+    tours: [["Vista calle", "https://360.nerdstudio.pe/recorridovirtual/imagina/drone/ocean/index.htm"]] },
+  { nombre: "Concepto One Place", distrito: "Miraflores", foto: "one-place", refs: ["Concepto One Place"],
+    referencia: "Wong de Av. República de Panamá",
+    brochure: ["BROCHURES/CONCEPTO - MIRAFLORES BROCHURE.pdf", 12, 16.5],
+    planos: ["PLANOS/BOOK ONE PLACE  SIN LOGO.pdf", 22, 4.8],
+    tours: [["2 dorm.", "https://kuula.co/share/5KRmc/collection/7XJtc"],
+      ["2 dorm. mariposa", "https://kuula.co/share/hTP5J/collection/71sj3?logo=-1&info=0&fs=1&vr=1&thumbs=1"],
+      ["3 dorm.", "https://kuula.co/share/5jV6H/collection/7K7k6?logo=-1&info=0&fs=1&vr=1&thumbs=1&inst=es"]] },
+  { nombre: "Concepto Style", distrito: "Magdalena", foto: "concepto-style", refs: ["Concepto Style"],
+    referencia: "Pershing cruce con Roca de Vergallo",
+    brochure: ["BROCHURES/BROCHURE - CONCEPTO - MAGDALENA 2025.pdf", 18, 6.0],
+    planos: ["PLANOS/BOOK - CONCEPTO STYLE SIN LOGO.pdf", 67, 9.2],
+    tours: [["3 dorm.", "https://kuula.co/share/5pF1B/collection/7JLCY?logo=-1&info=0&fs=1&vr=1&sd=1&initload=0&thumbs=1"]] },
+  { nombre: "Alto Metro Park", distrito: "Callao", foto: "alto-metro-park", refs: ["Alto Metro Park"],
+    referencia: "Puerta del estadio San Marcos · Av. Colonial",
+    brochure: ["BROCHURES/BROCHURE COLONIAL - METRO DE LIMA - SAN MARCOS.pdf", 12, 23.2],
+    planos: ["PLANOS/BOOK ALTO METRO PARK OFICIAL.pdf", 60, 14.4],
+    tours: [["2 dorm.", "https://kuula.co/share/h34qj/collection/7DSl2?logo=-1&info=0&fs=1&vr=0&thumbs=1"],
+      ["3 dorm.", "https://kuula.co/share/hw2JF/collection/7D3nb?logo=-1&info=0&fs=1&vr=0&thumbs=1"]] },
+  { nombre: "Alto Alborada", distrito: "Cercado de Lima", foto: "alto-alborada", refs: ["Alto Alborada Etapa 1", "Alto Alborada Etapa 2"],
+    brochure: ["BROCHURES/ALB CERCADO BROCHURE - 2025.pdf", 14, 3.4],
+    planos: ["PLANOS/BOOK ALTO ALBORADA OFICIAL.pdf", 58, 21.6] },
+  { nombre: "Alto Lima Park", distrito: "Cercado de Lima", foto: "alto-lima-park", refs: ["Lima Park Etapa 1", "Lima Park Etapa 2"],
+    brochure: ["BROCHURES/PARK CERCADO BROCHURE - 2025.pdf", 20, 7.9],
+    planos: ["PLANOS/BOOK - ALTO LIMA PARK SIN LOGO.pdf", 35, 5.9] },
+  { nombre: "Alto Bellavista", distrito: "Bellavista", foto: "alto-bellavista", refs: ["Bellavista Etapa 1", "Bellavista Etapa 2"],
+    brochure: ["BROCHURES/BELLAVISTA BROCHURE 2025.pdf", 12, 2.9],
+    planos: ["PLANOS/BOOK - ALTO -  BELLAVISTA  SIN LOGO.pdf", 70, 16.0] },
+  { nombre: "The New York Tower", distrito: "Surquillo", foto: "new-york-tower", refs: ["The New York Tower"],
+    brochure: ["BROCHURES/Brochure Inversión New York.pdf", 11, 5.2],
+    planos: ["PLANOS/BOOK - NEWYORKTOWER - copia.pdf", 16, 4.2] },
+  { nombre: "Le Chatelet", distrito: "San Isidro", foto: "le-chatelet", refs: ["Le Chatelet"],
+    brochure: ["BROCHURES/Brochure 2 de Mayo San Isidro.pdf", 11, 11.4] },
+  { nombre: "T Tower · Oficinas", distrito: "San Isidro", foto: "t-tower", refs: ["T TOWER OFICINAS"],
+    brochure: ["BROCHURES/OFICINAS SAN ISIDRO 2026 VENTA.pdf", 13, 4.5] },
+  // ---- Sin stock en la lista de precios ----
+  { nombre: "Concepto Urban Park", distrito: "Santa Beatriz", foto: "urban-park", refs: [], direccion: "Santa Beatriz, Cercado de Lima",
+    brochure: ["BROCHURES/BROCHURE - CONCEPTO - URBAN PARK SANTA BEATRIZ  - 2025.022.pdf", 18, 7.2],
+    planos: ["PLANOS/BOOK - CONCEPTO - URBAN PARK SIN LOGO.pdf", 25, 7.8] },
+  { nombre: "Concepto High Living", distrito: "San Isidro", foto: "high-living", refs: [], direccion: "San Isidro",
+    planos: ["PLANOS/BOOK - CONCEPTO - HIGH LIVING  SIN LOGO.pdf", 28, 10.5] },
+  { nombre: "The Palms", distrito: "San Isidro", foto: "the-palms", refs: [], direccion: "San Isidro",
+    planos: ["PLANOS/BOOK - THE PALMS SIN LOGO.pdf", 75, 11.4] },
+];
+
+const ruta = p => (CARPETA + p).split("/").map(encodeURIComponent).join("/");
+const IC = {
+  brochure: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg>`,
+  planos: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M3 12h7v9M10 3v5M14 12h7M14 12v4"/></svg>`,
+  t360: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.5 13A8.5 8.5 0 1 1 18 6.5"/><path d="M19 2.5v4.5h-4.5"/><circle cx="12" cy="12.5" r="2.2"/></svg>`,
+  ir: `<svg class="go-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg>`,
+  flecha: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`,
+  pin: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>`,
+};
+
+// =====================================================================
+//  SESIÓN: usa la misma sesión del login de index.html
+// =====================================================================
+const CLAVE_SESION = "co-sesion";
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+// data.js se descarga en paralelo (async) para no frenar la pantalla
+const datosListos = new Promise((ok, mal) => {
+  if (window.CIFRADO) return ok(window.CIFRADO);
+  const s = document.getElementById("datajs");
+  s.addEventListener("load", () => window.CIFRADO ? ok(window.CIFRADO) : mal(new Error("red")));
+  s.addEventListener("error", () => mal(new Error("red")));
+});
+async function textoDe(buf, C) {   // los datos vienen comprimidos (gzip) antes de cifrarse
+  if (!C.gz) return new TextDecoder().decode(buf);
+  return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+}
+async function abrirDatos(llave) {
+  const C = await datosListos;
+  const k = await crypto.subtle.importKey("raw", llave, "AES-GCM", false, ["decrypt"]);
+  return JSON.parse(await textoDe(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64d(C.iv) }, k, b64d(C.datos)), C));
+}
+function olvidarSesion() { localStorage.removeItem(CLAVE_SESION); sessionStorage.removeItem(CLAVE_SESION); }
+const alLogin = () => location.replace("index.html#ir=material");
+
+(async () => {
+  const guardada = localStorage.getItem(CLAVE_SESION) || sessionStorage.getItem(CLAVE_SESION);
+  if (!guardada) return alLogin();
+  try {
+    const s = JSON.parse(guardada);
+    iniciar(await abrirDatos(b64d(s.k)), s.u);
+  } catch (e) {
+    if (e.message === "red") return $("#lista").innerHTML = `<div class="empty" style="margin-top:16px"><h3>Sin conexión</h3><p>No se pudo cargar la información. <button class="reintentar" onclick="location.reload()">Volver a intentar</button></p></div>`;
+    olvidarSesion(); alLogin();
+  }
+})();
+
+function mostrarUsuario(datos, usuario) {
+  const nombre = (datos.nombres || {})[usuario] || usuario.charAt(0).toUpperCase() + usuario.slice(1);
+  document.querySelectorAll(".yo-n").forEach(e => e.textContent = nombre.trim().split(/\s+/)[0]);
+  document.querySelectorAll("[data-yo]").forEach(b => b.hidden = false);
+  $("#menu-nombre").textContent = nombre;
+  $("#menu-usuario").textContent = "Usuario: " + usuario;
+}
+$("#salir").onclick = () => { olvidarSesion(); location.replace("index.html"); };
+let botonMenu = null;
+function cerrarMenu() { $("#menu").hidden = true; botonMenu?.setAttribute("aria-expanded", "false"); botonMenu = null; }
+document.querySelectorAll("[data-yo]").forEach(b => b.onclick = e => {
+  e.stopPropagation();
+  if (botonMenu === b) return cerrarMenu();
+  cerrarMenu();
+  const r = b.getBoundingClientRect(), m = $("#menu");
+  m.style.top = r.bottom + 8 + "px"; m.style.right = Math.max(8, innerWidth - r.right) + "px";
+  m.hidden = false; b.setAttribute("aria-expanded", "true"); botonMenu = b;
+});
+document.addEventListener("click", e => { if (botonMenu && !e.target.closest("#menu")) cerrarMenu(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarMenu(); });
+addEventListener("scroll", () => { if (botonMenu) cerrarMenu(); }, { passive: true });
+new IntersectionObserver(([e]) => {
+  const ver = !e.isIntersecting;
+  $("#mini").classList.toggle("show", ver);
+  $("#mini").setAttribute("aria-hidden", !ver);
+  $("#mini [data-yo]").tabIndex = ver ? 0 : -1;
+}, { rootMargin: "-40px 0px 0px 0px" }).observe($("header"));
+
+// =====================================================================
+//  PÁGINA
+// =====================================================================
+const ETAPAS = { ok: ["ok", "Entrega inmediata"], obra: ["obra", "En construcción"], lanz: ["lanz", "En lanzamiento"] };
+const etapaClave = e => { const n = (e || "").toLowerCase(); return n.includes("inmediata") ? "ok" : n.includes("constru") ? "obra" : n.includes("lanza") ? "lanz" : ""; };
+const corto = n => "S/ " + Math.round(n / 1000) + " mil";
+const state = { q: "", dist: "", tipo: "" };
+
+function iniciar(D, usuario) {
+  mostrarUsuario(D, usuario);
+  const fichas = Object.fromEntries(D.proyectos.map(p => [p.proyecto, p]));
+
+  // Datos del stock para cada proyecto (etapa, depas disponibles, dirección)
+  MATERIAL.forEach(m => {
+    const us = D.unidades.filter(u => m.refs.includes(u.ref));
+    m.depas = us.length;
+    m.desde = us.length ? Math.min(...us.map(u => u.precio)) : null;
+    m.distStock = us[0]?.distrito || "";
+    m.etapas = [...new Set(m.refs.map(r => etapaClave(fichas[r]?.etapa)).filter(Boolean))];
+    m.direccion = m.direccion || fichas[m.refs[0]]?.direccion || "";
+    m.buscar = norm([m.nombre, m.distrito, m.direccion, m.referencia].join(" "));
+  });
+
+  $("#catalogo").href = ruta(CATALOGO);
+  const nTours = MATERIAL.reduce((a, m) => a + (m.tours?.length || 0), 0);
+  $("#kpis").innerHTML = [
+    [MATERIAL.length, "Proyectos"], [MATERIAL.filter(m => m.brochure).length, "Brochures"],
+    [MATERIAL.filter(m => m.planos).length, "Planos"], [nTours, "Tours 360°"],
+  ].map(([v, t]) => `<div class="kpi"><b>${v}</b><span>${t}</span></div>`).join("");
+  $("#footer").textContent = "Casa Origen · Material de ventas";
+
+  const distritos = [...new Set(MATERIAL.map(m => m.distrito))].sort((a, b) => a.localeCompare(b, "es"));
+  $("#f-dist").innerHTML = `<button class="chip on" data-v="">Todos</button>` + distritos.map(d => `<button class="chip" data-v="${esc(d)}">${esc(d)}</button>`).join("");
+  $("#f-dist").onclick = e => { const b = e.target.closest(".chip"); if (b) { state.dist = b.dataset.v; render(); } };
+  $("#f-tipo").onclick = e => { const b = e.target.closest(".chip"); if (b) { state.tipo = b.dataset.v; render(); } };
+  $("#q").addEventListener("input", e => { state.q = norm(e.target.value.trim()); render(); });
+  render();
+}
+
+function doc(tipo, titulo, [archivo, pags, mb]) {
+  return `<a class="doc" href="${ruta(archivo)}" target="_blank" rel="noopener">
+    <span class="ic">${IC[tipo]}</span>
+    <span class="tx"><b>${titulo}</b><small>PDF · ${pags} páginas · ${mb.toLocaleString("es-PE")} MB</small></span>${IC.ir}</a>`;
+}
+
+function tarjeta(m, i) {
+  const tags = `<span class="tag v">${esc(m.distrito)}</span>` + m.etapas.map(k => `<span class="tag etapa ${ETAPAS[k][0]}">${ETAPAS[k][1]}</span>`).join("");
+  const stock = m.depas
+    ? `<a class="stock-l" href="index.html#distrito=${encodeURIComponent(m.distStock)}"><span><b>${m.depas}</b> depa${m.depas > 1 ? "s" : ""} disponible${m.depas > 1 ? "s" : ""} · desde <b>${corto(m.desde)}</b></span>${IC.flecha}</a>`
+    : `<div class="stock-l no">Sin depas en la lista de precios actual</div>`;
+  const docs = (m.brochure ? doc("brochure", "Brochure", m.brochure) : "") + (m.planos ? doc("planos", "Book de planos", m.planos) : "");
+  const tours = m.tours ? `<div class="t360"><div class="f-label">Recorridos virtuales 360°</div>
+      <div class="lst">${m.tours.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${IC.t360}${esc(t)}</a>`).join("")}</div>
+      ${m.referencia ? `<span class="refx">Referencia: ${esc(m.referencia)}</span>` : ""}</div>` : "";
+  return `<article class="pcard">
+    <div class="foto"><img src="img/${m.foto}.webp" alt="${esc(m.nombre)}" width="720" height="450" ${i < 2 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"${m.pos ? ` style="object-position:${m.pos}"` : ""}>
+      <div class="sobre"><h3>${esc(m.nombre)}</h3><div class="tags">${tags}</div></div></div>
+    <div class="cuerpo">
+      ${m.direccion ? `<span class="addr">${IC.pin}<span>${esc(m.direccion)}</span></span>` : ""}
+      ${stock}
+      ${docs ? `<div class="docs">${docs}</div>` : ""}
+      ${tours}
+    </div>
+  </article>`;
+}
+
+function render() {
+  document.querySelectorAll("#f-dist .chip").forEach(c => c.classList.toggle("on", c.dataset.v === state.dist));
+  document.querySelectorAll("#f-tipo .chip").forEach(c => c.classList.toggle("on", c.dataset.v === state.tipo));
+  const lista = MATERIAL.filter(m =>
+    (!state.dist || m.distrito === state.dist) &&
+    (!state.tipo || m[state.tipo]) &&
+    (!state.q || state.q.split(/\s+/).every(w => m.buscar.includes(w))));
+  const conStock = lista.filter(m => m.depas), sinStock = lista.filter(m => !m.depas);
+  if (!lista.length) {
+    $("#lista").innerHTML = `<div class="empty" style="margin-top:16px"><h3>No encontramos material</h3><p>Prueba con otro distrito o borra la búsqueda.</p></div>`;
+    return;
+  }
+  $("#lista").innerHTML =
+    (conStock.length ? `<h2 class="seccion">Proyectos en venta<small>${conStock.length} proyecto${conStock.length > 1 ? "s" : ""} con depas en la lista de precios</small></h2><div class="mat-grid">${conStock.map((m, i) => tarjeta(m, i)).join("")}</div>` : "") +
+    (sinStock.length ? `<h2 class="seccion">Otros proyectos<small>Material disponible, sin depas en la lista de precios actual</small></h2><div class="mat-grid">${sinStock.map(m => tarjeta(m, 9)).join("")}</div>` : "");
+}
+</script>
+<script>
+// Guardar la web en el celular (solo cuando está publicada en internet)
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "127.0.0.1"))
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+</script>
+</body>
+</html>

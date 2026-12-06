@@ -1,0 +1,17 @@
+# ---- NUNCA subir: datos y contraseñas en claro ----
+usuarios.json
+*.xlsx
+actualizar_datos.py
+.env
+
+# ---- Archivos internos que la web no usa ----
+BRANDBOOK*.pdf
+651515087_*.jpg
+logo-verde.png
+logo-dorado.png
+icono.png
+2. BROCHURES + PLANOS + VISTAS VIRTUALES/Links Vistas Virtuales Proyectos.pdf
+2. BROCHURES + PLANOS + VISTAS VIRTUALES/BROCHURES/BROCHURE- SAN MIGUEL LA MARINA 2025 (1).pdf
+
+__pycache__/
+.vscode/
