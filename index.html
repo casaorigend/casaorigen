@@ -215,7 +215,7 @@ function sacudir() { const c = $("#login-form"); c.classList.remove("sacudir"); 
 function mostrarUsuario(datos, usuario) {
   const nombre = (datos.nombres || {})[usuario] || usuario.charAt(0).toUpperCase() + usuario.slice(1);
   const partes = nombre.trim().split(/\s+/);
-  document.querySelectorAll(".yo-n").forEach(e => e.textContent = partes[0]);
+  document.querySelectorAll(".yo-n").forEach(e => e.textContent = nombre.trim());
   document.querySelectorAll("[data-yo]").forEach(b => b.hidden = false);
   $("#menu-nombre").textContent = nombre;
   $("#menu-usuario").textContent = "Usuario: " + usuario;

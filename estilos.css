@@ -28,6 +28,8 @@ header{background:var(--verde);color:var(--crema);border-bottom:3px solid var(--
 .top img{width:46px;height:46px;object-fit:cover;flex:none}
 .top .t{flex:1;min-width:0}
 header h1,.mini h1{margin:0;font:600 15px/1.15 var(--serif);color:var(--dorado);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1{white-space:normal;overflow:hidden;line-height:1.25}
+@media (max-width:400px){.top{gap:10px}header .top img{width:40px;height:40px}header h1{font-size:13px;letter-spacing:.04em}.yo-btn{font-size:13px;padding:0 8px 0 12px;gap:4px}}
 header p{display:none;margin:4px 0 0;font:italic 500 15px/1.25 var(--script);color:var(--arena)}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);max-width:1180px;margin:14px auto 0;padding:12px 0 14px;border-top:1px solid rgba(220,197,142,.25)}
 .kpi{min-width:0;text-align:center;padding:0 4px}
@@ -37,7 +39,7 @@ header p{display:none;margin:4px 0 0;font:italic 500 15px/1.25 var(--script);col
 .kpi span{display:block;margin-top:3px;font-size:10px;color:var(--arena);text-transform:uppercase;letter-spacing:.12em;opacity:.8;white-space:nowrap}
 
 /* ---------- Usuario ---------- */
-.yo-btn{flex:none;display:flex;align-items:center;gap:6px;max-width:130px;height:36px;padding:0 10px 0 14px;border:1px solid rgba(220,197,142,.45);border-radius:999px;background:rgba(255,255,255,.04);color:var(--dorado);font-size:14px;font-weight:500;cursor:pointer}
+.yo-btn{flex:none;display:flex;align-items:center;gap:6px;max-width:min(52vw,240px);height:36px;padding:0 10px 0 14px;border:1px solid rgba(220,197,142,.45);border-radius:999px;background:rgba(255,255,255,.04);color:var(--dorado);font-size:14px;font-weight:500;cursor:pointer}
 .yo-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .yo-btn svg{width:14px;height:14px;flex:none;transition:transform .2s}
 .yo-btn[aria-expanded="true"] svg{transform:rotate(180deg)}

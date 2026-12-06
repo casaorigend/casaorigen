@@ -255,7 +255,7 @@ const alLogin = () => location.replace("index.html#ir=material");
 
 function mostrarUsuario(datos, usuario) {
   const nombre = (datos.nombres || {})[usuario] || usuario.charAt(0).toUpperCase() + usuario.slice(1);
-  document.querySelectorAll(".yo-n").forEach(e => e.textContent = nombre.trim().split(/\s+/)[0]);
+  document.querySelectorAll(".yo-n").forEach(e => e.textContent = nombre.trim());
   document.querySelectorAll("[data-yo]").forEach(b => b.hidden = false);
   $("#menu-nombre").textContent = nombre;
   $("#menu-usuario").textContent = "Usuario: " + usuario;
