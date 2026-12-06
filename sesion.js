@@ -57,7 +57,7 @@ async function iniciarSesion(usuario, clave, recordar) {
   const datos = await abrirPaquete(C, llaveDatos);
   olvidarSesion();
   (recordar ? localStorage : sessionStorage).setItem(CLAVE_SESION, JSON.stringify({ u: usuario, ku: b64e(llaveUsuario) }));
-  return { usuario, datos, llaveDatos };
+  return { usuario, datos, llaveDatos, llaveUsuario };
 }
 // Devuelve la sesión guardada, null si no hay o ya no vale; lanza Error("red") sin conexión
 async function sesionGuardada() {
@@ -68,7 +68,7 @@ async function sesionGuardada() {
   const C = await datosListos;                                      // puede lanzar "red"
   try {
     const llaveDatos = await abrirLlaveDatos(C, s.u, b64d(s.ku));
-    return { usuario: s.u, datos: await abrirPaquete(C, llaveDatos), llaveDatos };
+    return { usuario: s.u, datos: await abrirPaquete(C, llaveDatos), llaveDatos, llaveUsuario: b64d(s.ku) };
   } catch (e) { olvidarSesion(); return null; }                     // cuenta eliminada o contraseña cambiada
 }
 function olvidarSesion() { localStorage.removeItem(CLAVE_SESION); sessionStorage.removeItem(CLAVE_SESION); }
@@ -107,11 +107,25 @@ function iniciarCabecera(datos, usuario, alSalir = "index.html") {
 }
 
 // =====================================================================
-//  ADMINISTRACIÓN DE CUENTAS (solo admins). Guarda data.js en GitHub con
-//  un token que el administrador pega una vez (queda solo en su navegador).
+//  ADMINISTRACIÓN DE CUENTAS (solo admins). Guarda data.js en GitHub con un
+//  token que se pega UNA sola vez: queda guardado dentro de data.js, cifrado
+//  con la contraseña de cada administrador (los asesores no pueden leerlo).
 // =====================================================================
-const GH = { repo: "casaorigend/casaorigen", rama: "main", archivo: "data.js", token: "co-gh-token" };
-const ghToken = () => localStorage.getItem(GH.token) || "";
+const GH = { repo: "casaorigend/casaorigen", rama: "main", archivo: "data.js" };
+let TOKEN_GH = "";
+const ghToken = () => TOKEN_GH;
+localStorage.removeItem("co-gh-token");                          // formato anterior: ya no se guarda suelto
+async function tokenGuardado(C, usuario, llaveUsuario) {        // lee el token cifrado de este admin
+  const t = (C.admin || {})[await idUsuario(usuario)];
+  if (!t) return "";
+  try { return new TextDecoder().decode(await descifrar(llaveUsuario, b64d(t.iv), b64d(t.token))); }
+  catch (e) { return ""; }
+}
+async function guardarTokenPara(C, usuario, llaveUsuario, token) {
+  const iv = aleatorio(12);
+  C.admin = C.admin || {};
+  C.admin[await idUsuario(usuario)] = { iv: b64e(iv), token: b64e(await cifrar(llaveUsuario, iv, te.encode(token))) };
+}
 async function gh(ruta, opciones = {}) {
   const r = await fetch("https://api.github.com/repos/" + GH.repo + ruta, {
     ...opciones, cache: "no-store",
@@ -141,10 +155,10 @@ async function empaquetar(C, datos, llaveDatos) {               // stock -> comp
   C.iv = b64e(iv); C.gz = 1; C.datos = b64e(await cifrar(llaveDatos, iv, gz));
   return "window.CIFRADO=" + JSON.stringify(C) + ";\n";
 }
-async function accesoPara(C, usuario, clave, llaveDatos) {      // crea el acceso de un usuario
+async function crearAcceso(C, usuario, clave, llaveDatos) {     // crea el acceso de un usuario (y devuelve su llave)
   const sal = aleatorio(16), iv = aleatorio(12);
   const ku = await llaveDeClave(usuario, clave, sal, C.iter);
-  return { sal: b64e(sal), iv: b64e(iv), llave: b64e(await cifrar(ku, iv, llaveDatos)) };
+  return { acceso: { sal: b64e(sal), iv: b64e(iv), llave: b64e(await cifrar(ku, iv, llaveDatos)) }, ku };
 }
 // Aplica un cambio sobre la versión más reciente de data.js y lo publica (reintenta si alguien guardó antes)
 async function guardarCambio(llaveDatos, mensaje, cambio) {

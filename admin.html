@@ -109,7 +109,10 @@ let abierta = "";        // cuenta con el formulario de contraseña abierto
   if (!esAdmin(S.datos, S.usuario)) return $("#contenido").innerHTML = `<div class="panel"><h2>Sin permiso</h2><p class="sub">Esta sección es solo para administradores.</p></div>`;
   cuentas = { nombres: S.datos.nombres || {}, admins: S.datos.admins || [] };
   pintar();
-  if (ghToken()) conectar(ghToken(), true);
+  // ¿Ya hay un token guardado (cifrado) para este administrador? Entonces no se pide nada.
+  let t = "";
+  try { t = await tokenGuardado(await datosListos, S.usuario, S.llaveUsuario); } catch (e) {}
+  if (t) conectar(t, true); else pintar();
 })();
 
 function errorTexto(e) {
@@ -123,17 +126,20 @@ function errorTexto(e) {
   return "No se pudo guardar: " + e.message;
 }
 
+// silencioso = el token vino guardado de data.js (no hace falta volver a guardarlo)
 async function conectar(token, silencioso) {
-  localStorage.setItem(GH.token, token.trim());
+  TOKEN_GH = token.trim();
   try {
     await probarToken();
-    const { datos } = await leerDataJsDeGitHub(S.llaveDatos);
+    let { C, datos } = await leerDataJsDeGitHub(S.llaveDatos);
+    if (await tokenGuardado(C, S.usuario, S.llaveUsuario) !== TOKEN_GH)       // guardarlo para no pedirlo nunca más
+      datos = await guardarCambio(S.llaveDatos, "Guardar acceso del panel ADMIN", C2 => guardarTokenPara(C2, S.usuario, S.llaveUsuario, TOKEN_GH));
     cuentas = { nombres: datos.nombres || {}, admins: datos.admins || [] };
     conectado = true; pintar();
   } catch (e) {
     conectado = false;
-    if (!silencioso || e.status === 401 || e.status === 403 || e.status === 404) localStorage.removeItem(GH.token);
-    pintar(errorTexto(e));
+    if (e.status === 401 || e.status === 403 || e.status === 404) TOKEN_GH = "";
+    pintar(e.status === 401 && silencioso ? "El permiso de GitHub venció (dura 1 año). Crea uno nuevo y pégalo abajo; se guarda otra vez para siempre." : errorTexto(e));
   }
 }
 
@@ -141,8 +147,8 @@ function pintar(error = "", exito = "") {
   const lista = Object.keys(cuentas.nombres).sort((a, b) => cuentas.nombres[a].localeCompare(cuentas.nombres[b], "es"));
   const admins = cuentas.admins;
   const panelGitHub = conectado
-    ? `<div class="estado">${ICON_OK}<span>Conectado a GitHub · los cambios se publican solos</span><button class="btn sec chico" id="desconectar">Cambiar token</button></div>`
-    : `<p class="sub">Para crear o cambiar cuentas, la web necesita permiso para guardar en GitHub. Se hace <b>una sola vez</b> en este equipo:</p>
+    ? `<div class="estado">${ICON_OK}<span>Conectado a GitHub · los cambios se publican solos</span><button class="btn sec chico" id="desconectar">Cambiar permiso</button></div>`
+    : `<p class="sub">Para crear o cambiar cuentas, la web necesita permiso para guardar en GitHub. Se hace <b>una sola vez</b>: queda guardado de forma segura y no se vuelve a pedir en ningún equipo.</p>
        <ol class="pasos">
          <li>Entra a GitHub con la cuenta <b>casaorigend</b> y abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">crear token</a>.</li>
          <li><b>Token name:</b> <code>Panel Casa Origen</code> · <b>Expiration:</b> 1 año.</li>
@@ -211,7 +217,7 @@ async function conBoton(btn, texto, accion) {
 
 function eventos() {
   $("#f-token")?.addEventListener("submit", e => { e.preventDefault(); const t = $("#token").value.trim(); if (t) conBoton(e.submitter || $("#f-token .btn"), "Conectando…", () => conectar(t)); });
-  $("#desconectar")?.addEventListener("click", () => { localStorage.removeItem(GH.token); conectado = false; pintar(); });
+  $("#desconectar")?.addEventListener("click", () => { TOKEN_GH = ""; conectado = false; pintar(); });
   $("#n-gen").onclick = () => { $("#n-clave").value = generarClave(); };
   let tocado = false;
   $("#n-usuario").oninput = () => { tocado = true; };
@@ -231,9 +237,10 @@ function eventos() {
       try {
         const d = await guardarCambio(S.llaveDatos, `Crear cuenta ${u}`, async (C, datos) => {
           if (datos.nombres[u] || C.accesos[await idUsuario(u)]) throw new Error("existe");
-          C.accesos[await idUsuario(u)] = await accesoPara(C, u, clave, S.llaveDatos);
+          const { acceso, ku } = await crearAcceso(C, u, clave, S.llaveDatos);
+          C.accesos[await idUsuario(u)] = acceso;
           datos.nombres[u] = nombre;
-          if (admin) datos.admins.push(u);
+          if (admin) { datos.admins.push(u); await guardarTokenPara(C, u, ku, TOKEN_GH); }   // el nuevo admin tampoco tendrá que pegar el token
         });
         cuentas = { nombres: d.nombres, admins: d.admins };
         pintar("", credenciales(`Cuenta creada · ${nombre}`, u, clave));
@@ -257,7 +264,14 @@ function eventos() {
           if (!datos.nombres[u]) throw new Error("Esa cuenta ya no existe.");
           datos.nombres[u] = nombre;
           datos.admins = datos.admins.filter(x => x !== u).concat(admin ? [u] : []);
-          if (clave) C.accesos[await idUsuario(u)] = await accesoPara(C, u, clave, S.llaveDatos);
+          const id = await idUsuario(u);
+          if (clave) {
+            const { acceso, ku } = await crearAcceso(C, u, clave, S.llaveDatos);
+            C.accesos[id] = acceso;
+            if (C.admin) delete C.admin[id];
+            if (admin) await guardarTokenPara(C, u, ku, TOKEN_GH);
+          }
+          if (!admin && C.admin) delete C.admin[id];                    // ya no es admin: se borra su copia del token
         });
         cuentas = { nombres: d.nombres, admins: d.admins }; abierta = "";
         if (clave && u === S.usuario) olvidarSesion();
@@ -275,7 +289,9 @@ function eventos() {
     conBoton(b, "Eliminando…", async () => {
       try {
         const d = await guardarCambio(S.llaveDatos, `Eliminar cuenta ${u}`, async (C, datos) => {
-          delete C.accesos[await idUsuario(u)];
+          const id = await idUsuario(u);
+          delete C.accesos[id];
+          if (C.admin) delete C.admin[id];
           delete datos.nombres[u];
           datos.admins = datos.admins.filter(x => x !== u);
         });
