@@ -208,7 +208,7 @@ function eventos() {
     e.preventDefault();
     const nombre = $("#n-nombre").value.trim().replace(/\s+/g, " ");
     const u = $("#n-usuario").value.trim().toLowerCase();
-    const clave = $("#n-clave").value;
+    const clave = $("#n-clave").value.trim();
     const admin = $("#n-admin").checked;
     const res = $("#n-res");
     if (!/^[a-z0-9._-]{3,30}$/.test(u)) return res.innerHTML = `<div class="msg mal">El usuario debe tener de 3 a 30 letras o números, sin espacios ni tildes.</div>`;
@@ -232,7 +232,7 @@ function eventos() {
   document.querySelectorAll("[data-gen]").forEach(b => b.onclick = () => { b.previousElementSibling.value = generarClave(); });
   document.querySelectorAll("[data-form]").forEach(f => f.onsubmit = e => {
     e.preventDefault();
-    const u = f.dataset.form, clave = f.clave.value;
+    const u = f.dataset.form, clave = f.clave.value.trim();
     if (clave.length < 4) return alert("La contraseña debe tener al menos 4 caracteres.");
     conBoton(f.querySelector(".guardar"), "Guardando…", async () => {
       try {

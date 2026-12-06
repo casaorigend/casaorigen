@@ -157,7 +157,7 @@ $("#l-ojo").onclick = () => {
 $("#l-user").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("#l-pass").focus(); } });
 $("#login-form").onsubmit = async e => {
   e.preventDefault();
-  const usuario = $("#l-user").value.trim().toLowerCase(), clave = $("#l-pass").value;
+  const usuario = $("#l-user").value.trim().toLowerCase(), clave = $("#l-pass").value.trim();   // ignora espacios al inicio/final (teclados del celular)
   const err = $("#l-error"), btn = $("#l-btn");
   if (!usuario || !clave) { err.textContent = "Escribe tu usuario y contraseña."; sacudir(); return; }
   if (!window.crypto || !crypto.subtle) { err.textContent = "Este navegador no permite abrir los datos. Usa Chrome, Edge o Safari actualizados."; return; }
